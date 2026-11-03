@@ -4,7 +4,7 @@
 
 - 恢复上下文先读 [STATUS](docs/STATUS.md)、[TASKS](docs/TASKS.md)，再核对 Git 状态与当前目录所属分支。
 - 按需读 [PROJECT](docs/PROJECT.md)、[ARCHITECTURE](docs/ARCHITECTURE.md)、[DECISIONS](docs/DECISIONS.md)；实际业务任务设计前按学习规范阅读六份管理文档（含 [LEARNING](docs/LEARNING.md)）。
-- Phase 0 已完成；用户于 2026-11-04 授权保存 Phase 0 文档并开始 SEC-01，遵守双分支教学流程。此授权不包含整个后端或部署。后续一次推进一个小任务。
+- Phase 0 已完成，SEC-01 本地实现已提交到 dev（62f24eb）。2026-11-04 用户调整优先级：以原计划 Phase 1 工程化为主线，P1-01 已完成本地开发与教学验收（记录见 dev/learn 的 docs/P1_01.md），下一候选 P1-02 尚未开始；SEC-02、SEC-03 和 SEC-01-RELEASE 延期，不阻塞本地开发。仍遵守双分支教学流程，一次一个小任务；计划调整不自动启动功能或授权部署。
 - main 稳定；dev 完整参考实现；learn 教学。实际路径、同步、恢复和验收见 [WORKFLOW](docs/WORKFLOW.md)。不得在 main 开发业务，不整体合并 learn 到 dev。
 - dev 参考答案在开发者尝试前不主动展示；learn 初期仅 1～3 个关联练习点，按 Hint 1～4 提示，不主动填完 TODO。正确且通过 Review 的开发者实现优先整合。
 - 正式功能提交必须经过练习、Review、复盘、选择性整合、最终测试、文档同步和开发者完成确认。此前不创建最终功能 Commit。不得自动 Push、部署或合并 main。

@@ -33,8 +33,14 @@ collection: note 仅控制列表分类，正文仍静态输出；现有公开八
 
 详细依据见 [审查](PHASE0_REVIEW.md)、[数据库初稿](DATABASE.md)。
 
-## SEC-01 当前工作区实现（未提交/未部署）
+## SEC-01 当前工作区实现（dev 已提交 62f24eb，未部署）
 
 dev/learn 在旧 Flask 路由执行前增加临时隔离，对管理读取、文章创建更新/删除、设置修改、附件上传统一返回 403 JSON + no-store；公开文章、旧附件读取和 scores 不变。Node Blob 入口在处理任何请求体/SDK 前直接拒绝，旧代码可从 5ef7741 追溯。没有启用开关，不用前端或 CORS 代替服务端限制。旧后端导入即初始化数据库的问题未在此任务扩展处理。
 
 安全运行代码在两个工作区一致，练习只发生于隔离测试目录。完整记录见 [SEC-01](SEC01.md)。
+
+## P1-01 新骨架（本次提交保存在 dev；learn 工作文件保留）
+
+根 backend/app/__init__.py 提供 create_app(config=None)，每次创建独立 Flask 实例；config.py 每次读 GELLOW_SITE_NAME，显式配置覆盖环境配置。routes/health.py 通过 Blueprint 注册 GET /api/health，当前应用配置 → build_health_payload → jsonify。没有数据库、业务服务或全局 app 实例，不导入旧 backend/app.py。
+
+新旧后端并行，现有 Vercel 入口不变。dev 完整；learn 的健康数据函数已由开发者完成、清理占位并通过检查，其实际 return 语句优先用于 dev。dev 健康测试为正式 tests/test_health.py，learn 移到独立 exercises/p1_01，不把基础测试通过视为练习完成。详见 [P1-01](P1_01.md)。

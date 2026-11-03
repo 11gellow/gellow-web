@@ -50,3 +50,5 @@
 - 确认依据：用户本轮“先保存 Phase 0 文档，然后开始 SEC-01，遵守双分支教学流程”；SEC-01 已有隔离验收目标。未授权部署或生产配置变更。
 - 新旧关系：补充 D-001，不替代未来正式认证/RBAC 规划。
 - 架构/证据：[SEC-01](SEC01.md)、ARCHITECTURE；参考 [Flask 请求前处理](https://flask.palletsprojects.com/en/stable/api/#flask.Flask.before_request)、[官方测试指南](https://flask.palletsprojects.com/en/stable/testing/)。
+
+D-003 实施事实补充（2026-11-04）：P1-01 在既定授权范围内实现最小应用工厂、独立配置、健康路由和 pytest 骨架；验证结果见 P1_01.md。此事实不把生产驱动、依赖锁定或部署方案自动升级为已确认；uv 临时依赖继续沿用 SEC-01 的本地验证方式，具体依赖治理留 P1-02。

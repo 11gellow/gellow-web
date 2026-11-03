@@ -1,0 +1,16 @@
+"""Application factory for the new, independently testable backend."""
+from collections.abc import Mapping
+
+from flask import Flask
+
+from .config import load_config
+from .routes.health import health_bp
+
+
+def create_app(config: Mapping[str, object] | None = None) -> Flask:
+    app = Flask(__name__, static_folder=None)
+    app.config.from_mapping(load_config())
+    if config is not None:
+        app.config.from_mapping(config)
+    app.register_blueprint(health_bp)
+    return app
