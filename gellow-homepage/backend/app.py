@@ -290,6 +290,22 @@ def init_db() -> None:
         connection.commit()
 
 
+# Temporary quarantine until authenticated administration replaces these endpoints.
+# Keep the legacy handlers for migration; no request may reach them meanwhile.
+QUARANTINED_ENDPOINTS = frozenset({
+    "get_admin_content", "save_post", "delete_post", "save_settings", "upload_attachment",
+})
+
+
+@app.before_request
+def quarantine_legacy_management():
+    if request.endpoint in QUARANTINED_ENDPOINTS:
+        response = jsonify({"error": "legacy management endpoint disabled"})
+        response.status_code = 403
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+
 @app.after_request
 def add_cors_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
