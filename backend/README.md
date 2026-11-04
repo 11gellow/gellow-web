@@ -41,3 +41,8 @@ pyproject.toml 声明依赖范围；uv.lock 保存本次解析的精确版本与
 IDE 解释器选择本目录 .venv/Scripts/python.exe（Windows）。终端原有 Conda/系统 Python 保留；在 IDE 里选到其他环境，可能找不到 Flask 或使用错版本。Python 3.13 是当前受测目标，不声明兼容 3.12/3.14。
 
 应用工厂说明见 ../docs/P1_01.md，依赖与兼容性证据见 ../docs/P1_02.md。Windows 干净开发/运行环境与 Linux wheel 制品已检查；实际 Linux 执行/Vercel 构建未完成，不据此宣布生产兼容。暂不修改 Vercel、旧 Flask 或 Blog。
+
+## 本地数据库（P1-03）
+
+新app/db.py在首次get_db时才打开SQLite，默认instance/gellow.sqlite3；创建应用/健康接口不建库、不建表。GELLOW_DATABASE_PATH或create_app的DATABASE配置可覆盖路径。业务使用transaction显式提交/回滚，teardown关闭连接；目前不支持嵌套事务，不读取生产库或迁移旧内容。
+learn成组练习及完整命令见../docs/P1_03.md；本组数据库测试需显式运行tests/exercises/p1_03/test_db.py。dev对应正式测试为tests/test_db.py。

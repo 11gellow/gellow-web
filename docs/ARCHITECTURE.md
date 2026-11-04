@@ -48,3 +48,8 @@ dev/learn 在旧 Flask 路由执行前增加临时隔离，对管理读取、文
 ## P1-02 依赖边界（未提交）
 
 新backend由pyproject.toml和uv.lock管理，.python-version选择3.13；Flask运行依赖和pytest dev组分开，每个Worktree独立.venv。没有变更应用路由、业务调用链、旧requirements或Vercel配置。Linux目标wheel检查不等于云端构建，细节见[P1_02](P1_02.md)。
+
+## P1-03本地数据库切片（本次dev提交保存）
+
+app/db.py负责本地连接配置、上下文内复用、关闭和显式事务。create_app只注册teardown，DATABASE默认backend/instance/gellow.sqlite3，环境GELLOW_DATABASE_PATH和显式配置可覆盖；get_db首次调用才打开文件，不建表。新业务未来使用get_db/transaction，不复用旧app.py的Turso初始化副作用。
+transaction明确BEGIN、成功commit、业务或提交失败rollback并抛错，当前不支持嵌套/已有活动事务。close_db丢弃未提交内容并finally关闭；没有调用get_db的健康请求不会生成数据库。测试表只存在tmp_path。Turso适配尚未实现，未更改云端持久化；细节见[P1_03](P1_03.md)。
