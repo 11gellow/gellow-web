@@ -44,3 +44,7 @@ dev/learn 在旧 Flask 路由执行前增加临时隔离，对管理读取、文
 根 backend/app/__init__.py 提供 create_app(config=None)，每次创建独立 Flask 实例；config.py 每次读 GELLOW_SITE_NAME，显式配置覆盖环境配置。routes/health.py 通过 Blueprint 注册 GET /api/health，当前应用配置 → build_health_payload → jsonify。没有数据库、业务服务或全局 app 实例，不导入旧 backend/app.py。
 
 新旧后端并行，现有 Vercel 入口不变。dev 完整；learn 的健康数据函数已由开发者完成、清理占位并通过检查，其实际 return 语句优先用于 dev。dev 健康测试为正式 tests/test_health.py，learn 移到独立 exercises/p1_01，不把基础测试通过视为练习完成。详见 [P1-01](P1_01.md)。
+
+## P1-02 依赖边界（未提交）
+
+新backend由pyproject.toml和uv.lock管理，.python-version选择3.13；Flask运行依赖和pytest dev组分开，每个Worktree独立.venv。没有变更应用路由、业务调用链、旧requirements或Vercel配置。Linux目标wheel检查不等于云端构建，细节见[P1_02](P1_02.md)。

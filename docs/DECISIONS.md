@@ -52,3 +52,17 @@
 - 架构/证据：[SEC-01](SEC01.md)、ARCHITECTURE；参考 [Flask 请求前处理](https://flask.palletsprojects.com/en/stable/api/#flask.Flask.before_request)、[官方测试指南](https://flask.palletsprojects.com/en/stable/testing/)。
 
 D-003 实施事实补充（2026-11-04）：P1-01 在既定授权范围内实现最小应用工厂、独立配置、健康路由和 pytest 骨架；验证结果见 P1_01.md。此事实不把生产驱动、依赖锁定或部署方案自动升级为已确认；uv 临时依赖继续沿用 SEC-01 的本地验证方式，具体依赖治理留 P1-02。
+
+## D-005｜新后端采用uv项目依赖与Python3.13
+
+- 状态：已确认（P1-02授权范围内的本地工程选择，生产构建结论仍待验证）。
+- 日期：2026-11-04。
+- 背景与问题：临时--with命令较长且跨会话可能解析到不同版本，新后端需要独立、可复现的环境。
+- 最终选择：仅在新backend中采用pyproject.toml + uv.lock + .python-version；Python>=3.13,<3.14，Flask为运行依赖，pytest在dev组；每个Worktree独立.venv，package=false。
+- 选择原因：已有uv0.11和Python3.13可用，双工作区锁定安装/测试成功，Vercel官方列出Python3.13与uv.lock支持；小范围迁移不触碰旧requirements。
+- 替代方案：继续临时--with不能固定跨会话解析结果；只维护requirements不充分表达开发分组；提前引入完整打包/数据库依赖超出本任务必要范围。
+- 影响：项目命令改用uv run --locked，修改依赖须更新锁；暂不宣称支持其他Python次版本。锁文件不代替Linux/Vercel运行验证，真实构建仍待补验。
+- 确认依据：用户本轮明确授权继续P1-02；该任务既有目标为uv/pyproject与Python/依赖兼容性验证。实现验证见[P1_02](P1_02.md)。
+- 新旧关系：落实D-003本地依赖部分；D-003的生产驱动/迁移/部署未决项继续保留，不整体废弃D-003。
+
+D-005后续范围说明（2026-11-04）：用户明确授权暂不做跨平台并直接提交。P1-02本地工程选择/验收成立；未做的Linux/Vercel实测保留为延期事项P1-02-COMPAT，不被声明为已验证，也不再阻塞本次本地完成。

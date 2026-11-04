@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Phase 0 为 5ef7741、SEC-01 本地功能为 dev 62f24eb。P1-01 的工厂/配置/健康检查和 L1 教学验收已完成：开发者代码优先整合，理解检查通过，用户明确确认进入本地提交步骤。本次 dev 提交保存 P1-01 与此前已授权的主线优先级调整；main/learn 的分支提交未同步该功能，learn 练习工作文件保留。没有推送、合并或部署。
+Phase0为5ef7741、SEC-01为dev62f24eb、P1-01为dev ceef06b。P1-02本地配置与Review已完成；用户明确要求跨平台检查延期并直接提交，本次dev提交保存依赖配置、验收与教学节奏调整。跨平台P1-02-COMPAT保持延期/未完成，不影响调整后的P1-02本地完成。未推送、合并或部署。
 
 ## 最近完成
 
@@ -27,8 +27,12 @@ Phase 0 为 5ef7741、SEC-01 本地功能为 dev 62f24eb。P1-01 的工厂/配�
 
 新增根 backend 的工厂、配置、健康路由和测试；不导入旧后端或连接数据库。dev 7 测试通过，CLI 可发现工厂与健康路由；learn 基础 6 通过，显式健康练习 1 因 NotImplementedError 预期失败。旧源码/部署/SEC-01 练习不变，恢复快照已保存，未作功能提交。详细文件、调用链、契约和命令见 [P1_01](P1_01.md)。
 
-## 下一步
+## P1-02 本轮验证与缺口
 
-P1-01 本地开发、练习、Review、复盘与最终测试已完成，已获开发者确认并以本次 dev 提交保存。最终测试为 dev/learn 各 7 passed；确认后仅改文档，未重复运行相同测试。learn 原文件保留，未整分支合并。
+pyproject/uv.lock/.python-version已配置并复制到learn；每个Worktree独立.venv，Python3.13.5/Flask3.1.3/pytest8.4.2。锁检查、Windows各7测试、仅运行依赖健康200且无pytest、临时过期锁拒绝及Linux目标wheel安装通过。Linux候选ZIP仅为离线装配制品，非Vercel实际构建。WSL启动报HCS_E_SERVICE_NOT_AVAILABLE、Docker引擎未运行；未改系统或创建云部署。证据与边界见[P1_02](P1_02.md)。
 
-下一开发候选是 P1-02：依赖管理、Python/依赖兼容性小验证，尚未开始。SEC-02/SEC-03/SEC-01-RELEASE 继续延期，不插回主线；不自动 Push、合并 main 或部署。生产驱动、线上行为和浏览器验证不在本次验收范围。
+## 当前收尾与下一步
+
+P1-02本地验收完成，用户已确认提交；本提交保存pyproject/uv.lock/.python-version/README与教学调整。此前Windows两工作区各7测试通过，开发者亲手复现7 passed；本轮核对锁散列、文档、暂存范围，不重复无变化测试。
+
+P1-02-COMPAT按用户要求延期：出现平台兼容问题或用户明确要求时再处理，不阻塞本地开发，不冒充Linux/Vercel验证成功。下一开发候选P1-03尚未开始，届时按TEACHING提供成组编码练习；安全专项继续延期。不自动Push、合并main或部署，learn工作文件保留。
