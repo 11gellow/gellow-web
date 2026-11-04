@@ -53,3 +53,7 @@ dev/learn 在旧 Flask 路由执行前增加临时隔离，对管理读取、文
 
 app/db.py负责本地连接配置、上下文内复用、关闭和显式事务。create_app只注册teardown，DATABASE默认backend/instance/gellow.sqlite3，环境GELLOW_DATABASE_PATH和显式配置可覆盖；get_db首次调用才打开文件，不建表。新业务未来使用get_db/transaction，不复用旧app.py的Turso初始化副作用。
 transaction明确BEGIN、成功commit、业务或提交失败rollback并抛错，当前不支持嵌套/已有活动事务。close_db丢弃未提交内容并finally关闭；没有调用get_db的健康请求不会生成数据库。测试表只存在tmp_path。Turso适配尚未实现，未更改云端持久化；细节见[P1_03](P1_03.md)。
+
+## P1-04响应与异常处理（本次dev提交保存）
+
+app/responses.py集中提供success_response、error_response和HTTP异常映射；工厂在应用级注册HTTPException与普通Exception处理器，可覆盖路由404/405。健康路由通过success_response返回，原JSON形状不变，所有该模块响应显式no-store。普通异常记录服务端日志，响应固定通用500，不回显内部错误；HTTP错误保留实际状态及Allow/Retry-After/WWW-Authenticate等协议头。错误响应不会替数据库提交，事务回滚和teardown仍由db模块负责。

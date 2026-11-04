@@ -46,3 +46,7 @@ IDE 解释器选择本目录 .venv/Scripts/python.exe（Windows）。终端原�
 
 新app/db.py在首次get_db时才打开SQLite，默认instance/gellow.sqlite3；创建应用/健康接口不建库、不建表。GELLOW_DATABASE_PATH或create_app的DATABASE配置可覆盖路径。业务使用transaction显式提交/回滚，teardown关闭连接；目前不支持嵌套事务，不读取生产库或迁移旧内容。
 learn成组练习及完整命令见../docs/P1_03.md；本组数据库测试需显式运行tests/exercises/p1_03/test_db.py。dev对应正式测试为tests/test_db.py。
+
+## 响应与错误（P1-04）
+
+app/responses.py统一成功/失败JSON和错误状态，健康正文仍兼容；客户端得到公开错误提示，内部异常只进服务端日志，响应显式no-store。learn须先完成三个响应函数再访问健康接口，讲义与完整37项命令见../docs/P1_04.md。默认pytest不收集exercises，不能用基础6通过代表P1-04完成。
