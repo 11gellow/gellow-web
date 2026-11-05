@@ -4,7 +4,7 @@
 
 - 恢复上下文先读 [STATUS](docs/STATUS.md)、[TASKS](docs/TASKS.md)，再核对 Git 状态与当前目录所属分支。
 - 按需读 [PROJECT](docs/PROJECT.md)、[ARCHITECTURE](docs/ARCHITECTURE.md)、[DECISIONS](docs/DECISIONS.md)；实际业务任务设计前按学习规范阅读六份管理文档（含 [LEARNING](docs/LEARNING.md)）。
-- Phase 0 已完成，SEC-01 本地实现已提交到 dev（62f24eb）。2026-11-04 用户调整优先级：以原计划 Phase 1 工程化为主线，P1-01 已完成本地开发与教学验收（记录见 dev/learn 的 docs/P1_01.md），P1-02本地验收已完成并获提交确认，跨平台检查按用户要求延期；P1-03本地已提交4cb8487，Turso隔离验证单列待办；P1-04已在dev提交32e8949；当前P1-05-A的GET积分读取参考/三函数练习就绪，见docs/P1_05_A.md；SEC-02、SEC-03 和 SEC-01-RELEASE 延期，不阻塞本地开发。仍遵守双分支教学流程，一次一个小任务；计划调整不自动启动功能或授权部署。
+- Phase 0 已完成，SEC-01 本地实现已提交到 dev（62f24eb）。2026-11-04 用户调整优先级：以原计划 Phase 1 工程化为主线，P1-01 已完成本地开发与教学验收（记录见 dev/learn 的 docs/P1_01.md），P1-02本地验收已完成并获提交确认，跨平台检查按用户要求延期；P1-03本地已提交4cb8487，Turso隔离验证单列待办；P1-04已在dev提交32e8949；P1-05-A已在dev提交1b61e35（提示后实现、64测试）；当前P1-05-B POST积分提交三函数练习就绪，先读docs/P1_05_B.md；SEC-02、SEC-03 和 SEC-01-RELEASE 延期，不阻塞本地开发。仍遵守双分支教学流程，一次一个小任务；计划调整不自动启动功能或授权部署。
 - main 稳定；dev 完整参考实现；learn 教学。实际路径、同步、恢复和验收见 [WORKFLOW](docs/WORKFLOW.md)。不得在 main 开发业务，不整体合并 learn 到 dev。
 - 教学按后续[节奏补充规范](docs/TEACHING.md)：一轮安排一组相关编码工作，简单时可约2～3个函数，再按能力扩大逻辑与跨文件范围，数量不作硬指标。工程检查由Codex集中处理；完整练习包与Review集中汇报。dev答案不提前展示，按需Hint 1～4，不主动填完TODO；正确的开发者实现优先整合。
 - 正式功能提交必须经过练习、Review、复盘、选择性整合、最终测试、文档同步和开发者完成确认。此前不创建最终功能 Commit。不得自动 Push、部署或合并 main。

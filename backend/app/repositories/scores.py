@@ -12,3 +12,14 @@ def fetch_score_rows(limit: int):
         """,
         (limit,),
     ).fetchall()
+
+
+def insert_score_row(connection, username: str, score: int):
+    """Insert on the caller's transaction; never commit here."""
+    return connection.execute(
+        """
+        INSERT INTO scores (username, score) VALUES (?, ?)
+        RETURNING id, username, score, created_at
+        """,
+        (username, score),
+    ).fetchone()

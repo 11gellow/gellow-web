@@ -84,3 +84,20 @@ P1-04最终Review（2026-11-04）：用户说明借助提示完成。learn实际
 
 
 P1-05-A完成（2026-11-05）：提示讲解后开发者完成三个读取函数，Review通过，learn与整合后的dev完整各64 passed。保留for/append实现；不记独立熟练。用户条件式确认已满足，本地保存后进入P1-05-B POST切片；整个P1-05仍进行中。详情见[P1_05_A](P1_05_A.md)。
+
+
+## P1-05-B：知识先修与事务串联（待尝试）
+
+本组仍按提示讲解后编写，不升级为独立掌握。先阅读[P1_05_B](P1_05_B.md)：POST/JSON对象、dict.get缺失默认与None区别、str/strip、int的TypeError/ValueError、多异常捕获、with/as返回连接和事务边界。连续编写normalize_score_name、parse_score_value、submit_score，复用上一轮serialize_score；新增挑战为校验后多函数配合事务。路由、SQL、临时数据库测试由Codex提供。参考104 passed；learn旧64通过、新组首项占位失败，尚无本组手写证据。
+
+
+P1-05-B本轮观察（2026-11-05）：开发者自述normalize_score_name与parse_score_value未借助提示，submit_score借助提示；据此分别记录完成方式，不推定正确或熟练。实际完整85通过/19失败：名字空值与字符串转换、TypeError/ValueError、调用层异常约定、字典缺失默认及事务成功后的return仍需巩固。已提供集中修正说明，未代写。开发者感觉能跟写但业务全貌不清晰；后续保留先讲后写，先说明使用者/目标/规则/数据流/失败后果，再对应函数，暂不要求独立规划整个系统。
+
+
+P1-05-B再次Review（2026-11-05）：learn完整92 passed / 12 failed，仍未满足进入下一项条件。积分TypeError捕获、非dict抛ValueError、name缺失默认已修正。剩余两个根因：normalize_score_name应在str/strip后拒绝空字符串，当前错误拒绝None且漏掉空白；submit_score删除占位异常后仍未return result，隐式返回None导致201响应中score为null。未代写、未整合或提交；继续本组修正，不启动下一任务。
+
+
+P1-05-B本轮Review（2026-11-05）：learn完整实际99 passed / 5 failed。submit_score已正确在事务成功退出后return result；异常类型、name缺失默认、积分两类异常捕获均已修正。剩余唯一根因：normalize_score_name在str/strip之后仍用name is None，无法拒绝空字符串/纯空白，导致缺失名字的请求也通过校验。当前等待开发者将检查改为针对空字符串，未覆盖其代码、未整合、未提交或进入下一项；仍保留最初两函数独立编写、submit_score提示后编写与后续Review修正的来源区别。
+
+
+P1-05-B最终验收（2026-11-05）：learn完整104 passed，名字空白校验及事务后return均已修正。最初名字/积分两函数未借助提示、submit_score借助提示；边界与返回经集中Review反馈修正，不记整组独立熟练。选择性采用开发者实现，dev仅清理教学注释和空格，learn源码保留。用户检查无问题则继续的条件式完成确认已满足，完成本地提交后进入P1-05-C公开文章详情兼容切片，不代表整个P1-05完成。

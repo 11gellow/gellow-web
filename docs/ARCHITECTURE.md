@@ -62,3 +62,6 @@ app/responses.py集中提供success_response、error_response和HTTP异常映射
 
 routes/scores.py接收query参数并适配旧JSON/400契约；services/scores.py负责limit规则、单行转换和列表组装；repositories/scores.py执行已参数化/排序的SELECT，复用db.get_db。工厂注册GET路由，不自动建表。测试临时scores与旧表字段一致，真实新数据库迁移留P1-06。
 此兼容路由保留scores数组或error字符串，不调用会加ok/嵌套error的统一辅助函数；意外错误仍由P1-04处理。既有Arcade仍指向旧后端，本轮不新增POST或替换线上入口。
+
+
+P1-05-B本地实现补充：POST路由解析JSON并映射已知输入错误400；业务层在开事务前完成名字/分数校验，在transaction内部调用数据层insert_score_row与序列化，成功退出后返回。数据层只执行参数化INSERT RETURNING、不commit；生命周期/提交回滚仍由db模块负责。错误和成功JSON保留旧契约，未知错误走既有全局500。无导入自动建表；参考104测试通过不代表真实数据库/云端部署验收。

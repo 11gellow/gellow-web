@@ -57,3 +57,20 @@ dev完整64通过，本组27通过；learn原37通过，新组首个参数测试
 
 
 P1-05-A完成（2026-11-05）：提示讲解后开发者完成三个读取函数，Review通过，learn与整合后的dev完整各64 passed。保留for/append实现；不记独立熟练。用户条件式确认已满足，本地保存后进入P1-05-B POST切片；整个P1-05仍进行中。详情见[P1_05_A](P1_05_A.md)。
+
+
+## 当前任务P1-05-B（2026-11-05，以本节为最新状态）
+
+P1-05-A已在dev提交1b61e35；提示后手写实现已采用，两边各64 passed。现在准备POST积分提交三函数练习，详见[P1_05_B](P1_05_B.md)。dev参考完整104 passed（本组40）；learn旧64仍通过，新组首项因占位预期失败，等待开发者手写D/E/F。路线和SQL已提供；知识包含JSON请求体、get默认值、类型转换/异常、with事务串联。当前仅迁移本地积分写入，P1-05-B未提交，整个P1-05仍进行中。Turso/跨平台及历史安全延期安排不变；未推送、合并main、部署或操作生产库。
+
+
+P1-05-B最新Review（2026-11-05）：learn完整实际85 passed / 19 failed，尚未通过，不提交或推进下一项。normalize_score_name缺少空字符串拒绝、str后is None不可达；parse_score_value漏捕TypeError；submit_score非dict抛错类型不符合路由约定、name缺失默认不对、结尾仍抛占位异常且未return。事务内插入/序列化顺序正确，但成功提交后再抛异常会导致已写入却返回500。当前由开发者修正，未覆盖其代码。
+
+
+P1-05-B再次Review（2026-11-05）：learn完整92 passed / 12 failed，仍未满足进入下一项条件。积分TypeError捕获、非dict抛ValueError、name缺失默认已修正。剩余两个根因：normalize_score_name应在str/strip后拒绝空字符串，当前错误拒绝None且漏掉空白；submit_score删除占位异常后仍未return result，隐式返回None导致201响应中score为null。未代写、未整合或提交；继续本组修正，不启动下一任务。
+
+
+P1-05-B本轮Review（2026-11-05）：learn完整实际99 passed / 5 failed。submit_score已正确在事务成功退出后return result；异常类型、name缺失默认、积分两类异常捕获均已修正。剩余唯一根因：normalize_score_name在str/strip之后仍用name is None，无法拒绝空字符串/纯空白，导致缺失名字的请求也通过校验。当前等待开发者将检查改为针对空字符串，未覆盖其代码、未整合、未提交或进入下一项；仍保留最初两函数独立编写、submit_score提示后编写与后续Review修正的来源区别。
+
+
+P1-05-B最终验收（2026-11-05）：learn完整104 passed，名字空白校验及事务后return均已修正。最初名字/积分两函数未借助提示、submit_score借助提示；边界与返回经集中Review反馈修正，不记整组独立熟练。选择性采用开发者实现，dev仅清理教学注释和空格，learn源码保留。用户检查无问题则继续的条件式完成确认已满足，完成本地提交后进入P1-05-C公开文章详情兼容切片，不代表整个P1-05完成。
