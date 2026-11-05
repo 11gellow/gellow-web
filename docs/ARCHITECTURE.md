@@ -65,3 +65,6 @@ routes/scores.py接收query参数并适配旧JSON/400契约；services/scores.py
 
 
 P1-05-B本地实现补充：POST路由解析JSON并映射已知输入错误400；业务层在开事务前完成名字/分数校验，在transaction内部调用数据层insert_score_row与序列化，成功退出后返回。数据层只执行参数化INSERT RETURNING、不commit；生命周期/提交回滚仍由db模块负责。错误和成功JSON保留旧契约，未知错误走既有全局500。无导入自动建表；参考104测试通过不代表真实数据库/云端部署验收。
+
+
+P1-05-C本地参考：routes/posts.py接收路径slug，services/posts.py处理查无行/非published返回None并序列化已发布文章，repositories/posts.py只做参数化SELECT。工厂注册蓝图不打开DB。成功沿旧公开缓存，未找到明确no-store；未知异常走既有500。无自动建表、无真实数据迁移。历史A“未提交”标题仅为当时记录，A现为1b61e35、B为63298e0，C参考仍未提交。
