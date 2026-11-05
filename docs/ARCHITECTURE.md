@@ -68,3 +68,6 @@ P1-05-B本地实现补充：POST路由解析JSON并映射已知输入错误400�
 
 
 P1-05-C本地参考：routes/posts.py接收路径slug，services/posts.py处理查无行/非published返回None并序列化已发布文章，repositories/posts.py只做参数化SELECT。工厂注册蓝图不打开DB。成功沿旧公开缓存，未找到明确no-store；未知异常走既有500。无自动建表、无真实数据迁移。历史A“未提交”标题仅为当时记录，A现为1b61e35、B为63298e0，C参考仍未提交。
+
+
+P1-05-D参考：repositories/posts.py新增已发布列表（原datetime/时间/id倒序）及设置行SELECT；services/posts.py解析设置JSON文本、格式不合法保留原文，组装posts/settings；routes/posts.py增加旧公开接口与成功缓存。复用已写文章序列化，不逐篇重新查详情。没有写库或导入建表，site_settings仍为公开展示数据，不承载密钥或私有正文。

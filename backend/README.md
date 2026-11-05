@@ -60,3 +60,6 @@ P1-05-B提供本地POST /api/scores兼容切片，先修/练习/104回归命令�
 
 
 P1-05-C新增公开文章详情本地读取切片，先读../docs/P1_05_C.md；不自动创建blog_posts表，不切换生产入口。新增15测试，完整目标119。
+
+
+P1-05-D增加GET /api/content/public本地兼容切片；讲义../docs/P1_05_D.md，新增17/完整136目标。应用仍不自动创建blog_posts/site_settings，正式数据迁移留后续。

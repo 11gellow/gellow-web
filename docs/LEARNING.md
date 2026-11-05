@@ -109,3 +109,14 @@ P1-05-B最终修正已通过104回归并整合提交63298e0；保留最初两函
 
 
 P1-05-C最终Review（2026-11-05）：开发者两函数正确，字段映射不修改输入，先判断查无行再判断精确published，仅允许已发布行序列化。learn实际完整119 passed，整合后dev完整回归见本轮验收。未收到本组是否借助提示的说明，不推定独立熟练。优先采用其实现，仅dev清理完成的教学注释，learn保留。用户“若没有问题可以进入下一阶段”为通过后的本地提交及下一切片确认。
+
+
+## P1-05-D：从单篇详情到首页组合（待尝试）
+
+C两函数Review正确，learn/dev各119通过；未收到该组提示使用说明，不记录为独立熟练。当前先讲访客首页需要列表与设置，再讲json.loads/JSONDecodeError、合法False/None不能当失败、动态字典键、循环与一次查询组合。连续手写parse_setting_value/build_settings_map/get_public_content；保留已写详情函数。dev136通过，learn旧119通过，新首项占位失败。未预记本组掌握，仍允许边读讲义边写；详见[P1_05_D](P1_05_D.md)。
+
+
+P1-05-D Review（2026-11-06）：开发者说明借助提示、反复检查并尝试后自行运行136 passed；本轮原完整136也复现通过。代码Review发现build_settings_map错误地解析setting_key，违反键名原样保留的既有规则。已补6组JSON形状键名回归（true/null/42/[]/带引号字符串/对象文本），learn本组17通过6失败，dev参考本组23通过；原样本未覆盖此边界，并非旧136失败。parse_setting_value与get_public_content逻辑正确；另有未使用的from unittest import result可删除。未修改开发者源码，不整合、提交或进入下一任务。新本组目标23、完整目标142；待开发者仅解析value、直接取原key后重验。按提示/调试后完成记录，不推定独立熟练。
+
+
+P1-05-D最终Review（2026-11-06）：设置键原样保留问题已修正，learn完整142 passed。parse_setting_value正确按JSONDecodeError回退，build_settings_map只解析值，get_public_content查询/循环/组合正确。开发者自述借助提示、反复检查和尝试完成，并在Review反馈后修正键名处理，不记独立熟练。优先整合其实现，dev仅清理完成注释与未使用unittest导入，learn源码保留。用户条件式继续确认已满足，完成回归和本地保存后进入P1-05-E既有公开附件读取切片，非私有附件实现或生产迁移。

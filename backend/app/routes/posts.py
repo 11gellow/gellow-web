@@ -1,7 +1,7 @@
 """Preserve the existing public article detail contract."""
 from flask import Blueprint, jsonify
 
-from ..services.posts import get_public_post
+from ..services.posts import get_public_post, get_public_content
 
 posts_bp = Blueprint("posts", __name__)
 
@@ -18,4 +18,13 @@ def get_post_by_slug(slug: str):
         response.headers["Cache-Control"] = (
             "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
         )
+    return response
+
+
+@posts_bp.get("/api/content/public")
+def public_content():
+    response = jsonify(get_public_content())
+    response.headers["Cache-Control"] = (
+        "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+    )
     return response
