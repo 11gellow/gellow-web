@@ -57,3 +57,8 @@ transaction明确BEGIN、成功commit、业务或提交失败rollback并抛错�
 ## P1-04响应与异常处理（本次dev提交保存）
 
 app/responses.py集中提供success_response、error_response和HTTP异常映射；工厂在应用级注册HTTPException与普通Exception处理器，可覆盖路由404/405。健康路由通过success_response返回，原JSON形状不变，所有该模块响应显式no-store。普通异常记录服务端日志，响应固定通用500，不回显内部错误；HTTP错误保留实际状态及Allow/Retry-After/WWW-Authenticate等协议头。错误响应不会替数据库提交，事务回滚和teardown仍由db模块负责。
+
+## P1-05-A积分读取（未提交）
+
+routes/scores.py接收query参数并适配旧JSON/400契约；services/scores.py负责limit规则、单行转换和列表组装；repositories/scores.py执行已参数化/排序的SELECT，复用db.get_db。工厂注册GET路由，不自动建表。测试临时scores与旧表字段一致，真实新数据库迁移留P1-06。
+此兼容路由保留scores数组或error字符串，不调用会加ok/嵌套error的统一辅助函数；意外错误仍由P1-04处理。既有Arcade仍指向旧后端，本轮不新增POST或替换线上入口。

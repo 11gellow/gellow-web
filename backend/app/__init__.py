@@ -6,6 +6,7 @@ from flask import Flask
 from . import db, responses
 from .config import load_config
 from .routes.health import health_bp
+from .routes.scores import scores_bp
 
 
 def create_app(config: Mapping[str, object] | None = None) -> Flask:
@@ -16,4 +17,5 @@ def create_app(config: Mapping[str, object] | None = None) -> Flask:
     db.init_app(app)
     responses.init_app(app)
     app.register_blueprint(health_bp)
+    app.register_blueprint(scores_bp)
     return app

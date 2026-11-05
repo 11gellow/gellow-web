@@ -50,3 +50,7 @@ learn成组练习及完整命令见../docs/P1_03.md；本组数据库测试需�
 ## 响应与错误（P1-04）
 
 app/responses.py统一成功/失败JSON和错误状态，健康正文仍兼容；客户端得到公开错误提示，内部异常只进服务端日志，响应显式no-store。learn须先完成三个响应函数再访问健康接口，讲义与完整37项命令见../docs/P1_04.md。默认pytest不收集exercises，不能用基础6通过代表P1-04完成。
+
+## 旧积分读取迁移（P1-05-A）
+
+新GET /api/scores有独立routes/services/repositories，保留旧JSON/状态，不覆盖旧端点或前端配置。当前仅测试临时scores表，默认真实数据库未自动建表，正式结构迁移留P1-06。learn三个业务函数和完整64项命令见../docs/P1_05_A.md；POST仍未迁移。
