@@ -74,3 +74,6 @@ P1-05-D参考：repositories/posts.py新增已发布列表（原datetime/时间/
 
 
 P1-05-E参考：repositories/attachments.py按id参数化SELECT；services/attachments.py处理MIME/后缀分类、预览判定与Row→三字段字典或None；routes/attachments.py用BytesIO/send_file返回原bytes，URL名字不覆盖数据库名字。工厂注册不访问DB；公开成功缓存max_age=86400，缺失404显式no-store。旧公开表没有私有资源归属，不能承载未来私有Note附件。
+
+
+P1-05-F参考：FRONTEND_ROOT默认该工作区gellow-homepage/frontend，可create_app显式覆盖；工厂仅注册frontend蓝图，不读取文件。services/frontend.py纯选择index/原path/None，routes/frontend.py先做路径/API边界检查再send_from_directory或404。未知路径保持真实旧404状态，JSON错误沿既有全局处理。实际旧Flask默认静态路由优先，历史关于未找到回退index.html的源代码描述不代表真实请求结果，本轮实测已纠正。旧静态文件未修改，Blog跳转后续核对。

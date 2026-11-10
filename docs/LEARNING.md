@@ -128,3 +128,11 @@ D原136通过后Review补出键名解析边界，开发者修正后两边142通�
 
 
 P1-05-E最终Review（2026-11-10）：learn完整176 passed，分类优先级/布尔预览/按id查询与原始bytes保留均正确。if not row在本查询固定三列Row或None的约定下正确；未修改其逻辑。优先采用开发者函数，dev清理已完成教学注释、缩进和未使用tkinter.constants.OFF导入；learn源码保留。未收到本组提示使用说明，不推定独立熟练。用户“如果没问题可以进入下一阶段”为通过后的本地保存及继续授权。
+
+
+## P1-05-F：从纯函数接到HTTP文件响应（待尝试）
+
+E分类/预览/二进制查询实现正确，两边176通过；未收到本组提示使用说明，不推定独立熟练。F首次安排两文件的关联工作：纯choose_frontend_file选择字符串或None，路由serve_frontend调用选择并abort/send_from_directory。先讲浏览器HTML→CSS/JS多请求，再讲路径参数、默认空字符串、元组解包、Response返回和404。路径检查/SQL隔离等工程部分由Codex保持完整。参考199通过，learn旧175通过/1失败和新占位说明在[P1_05_F](P1_05_F.md)，不把占位依赖误记为旧成果丢失。尚无本组尝试，不预记掌握。
+
+
+P1-05-F最终Review（2026-11-10）：learn完整199 passed。根路径优先、存在文件原名返回、未知None及路由abort/send_from_directory协作均正确。asset_exists == True可简写为if asset_exists，但不阻断；if not filename在返回值只可能非空文件名或None的约定下正确。优先采用开发者实现，dev清理已完成教学注释，learn保留；未收到本组提示使用说明，不推定独立熟练。用户条件式继续确认已满足，本地保存后核对保留功能与下一迁移切片。

@@ -66,3 +66,6 @@ P1-05-D增加GET /api/content/public本地兼容切片；讲义../docs/P1_05_D.m
 
 
 P1-05-E旧公开附件读取本地切片，讲义../docs/P1_05_E.md；新增34/完整176目标。SQL只读，不自动建表，不开放上传；私有附件仍在后续阶段。
+
+
+P1-05-F提供旧主页/静态文件本地读取，FRONTEND_ROOT默认工作区gellow-homepage/frontend（可create_app覆盖）。实际旧未知路径为404，本轮保持；新组23/完整199。先读../docs/P1_05_F.md，未进行浏览器视觉验收或生产切换。

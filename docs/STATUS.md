@@ -103,3 +103,11 @@ D开发者修正实现已采用，learn/dev各142 passed并提交dev cefb7af。E
 
 
 P1-05-E最终Review（2026-11-10）：learn完整176 passed，分类优先级/布尔预览/按id查询与原始bytes保留均正确。if not row在本查询固定三列Row或None的约定下正确；未修改其逻辑。优先采用开发者函数，dev清理已完成教学注释、缩进和未使用tkinter.constants.OFF导入；learn源码保留。未收到本组提示使用说明，不推定独立熟练。用户“如果没问题可以进入下一阶段”为通过后的本地保存及继续授权。
+
+
+## 当前任务P1-05-F（2026-11-10，以本节为最新状态）
+
+E三个函数已采用，learn/dev各176 passed并提交dev a27aff3；dev去除未使用Tkinter导入，learn手写文件保留。F主页/静态资源参考完整199 passed（新23）；learn原175通过/1失败（P1-04未知路由现在进入F占位，已知依赖），新组首项占位失败。先读[P1_05_F](P1_05_F.md)，跨services/frontend.py与routes/frontend.py各补一个函数，路径校验和API边界已提供。实际旧应用未知前端路径404，源码看似首页回退的描述由实测纠正；本轮保留404状态，新错误正文沿全局JSON。F未提交，旧文章跳转/保留功能清单仍待后续核对。未做浏览器视觉回归/Blog构建，未部署、访问生产或合并main。
+
+
+P1-05-F最终Review（2026-11-10）：learn完整199 passed。根路径优先、存在文件原名返回、未知None及路由abort/send_from_directory协作均正确。asset_exists == True可简写为if asset_exists，但不阻断；if not filename在返回值只可能非空文件名或None的约定下正确。优先采用开发者实现，dev清理已完成教学注释，learn保留；未收到本组提示使用说明，不推定独立熟练。用户条件式继续确认已满足，本地保存后核对保留功能与下一迁移切片。
