@@ -77,3 +77,6 @@ P1-05-E参考：repositories/attachments.py按id参数化SELECT；services/attac
 
 
 P1-05-F参考：FRONTEND_ROOT默认该工作区gellow-homepage/frontend，可create_app显式覆盖；工厂仅注册frontend蓝图，不读取文件。services/frontend.py纯选择index/原path/None，routes/frontend.py先做路径/API边界检查再send_from_directory或404。未知路径保持真实旧404状态，JSON错误沿既有全局处理。实际旧Flask默认静态路由优先，历史关于未找到回退index.html的源代码描述不代表真实请求结果，本轮实测已纠正。旧静态文件未修改，Blog跳转后续核对。
+
+
+P1-06-A参考：app/schema.py显式初始化本地scores表，CREATE_SCORES_SQL沿旧四列结构，SQLite PRAGMA user_version=1标识第一步。read_schema_version只读；create_scores_table不提交；initialize_local_scores使用现有transaction将建表/兼容校验/版本一起提交，重复只校验返回False。校验完整提供，拒绝不兼容旧结构和未知版本，不删旧表/数据；工厂不导入或自动调用初始化。仅临时库验证，未新增CLI、其它表迁移或Turso适配。

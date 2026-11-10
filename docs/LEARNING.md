@@ -136,3 +136,14 @@ E分类/预览/二进制查询实现正确，两边176通过；未收到本组�
 
 
 P1-05-F最终Review（2026-11-10）：learn完整199 passed。根路径优先、存在文件原名返回、未知None及路由abort/send_from_directory协作均正确。asset_exists == True可简写为if asset_exists，但不阻断；if not filename在返回值只可能非空文件名或None的约定下正确。优先采用开发者实现，dev清理已完成教学注释，learn保留；未收到本组提示使用说明，不推定独立熟练。用户条件式继续确认已满足，本地保存后核对保留功能与下一迁移切片。
+
+
+## P1-06-A：本地表结构与显式版本（待尝试）
+
+F两文件协作正确，两边199通过，已采用提交8413ef9。未收到本组提示使用情况，不推定独立熟练；if not filename在约定非空str/None下正确，== True可简写但不作为返工关卡。P1-05工程收尾由Codex集中处理，无额外口试。下一组先讲开发者初始化空库的业务目标、数据库/表/列/行、SQL execute/Cursor/fetchone、PRAGMA版本、IF NOT EXISTS不等于结构兼容、事务中建表和版本一起成功；再手写read_schema_version/create_scores_table/initialize_local_scores。讲义[P1_06_A](P1_06_A.md)允许边读边写；参考215通过、learn旧199通过/新首项占位失败，未预记掌握。
+
+
+P1-06-A Review（2026-11-11）：learn原完整215 passed已复现，但initialize_local_scores把PRAGMA user_version = 1放在with transaction外，建表先提交，版本写入失败会留下表与版本不一致。原16用例未覆盖这个边界，本轮新增SQLite authorizer拒绝版本写入的回归：dev本组17 passed；learn16 passed / 1 failed，已复现表未回滚。read_schema_version/create_scores_table正确；未使用的build_settings_map导入可清理。未改开发者源码、未整合/提交或推进下一项；等待将标版本语句移入同一事务。新本组目标17、完整目标216；新增后未重跑完整集合，不把目标记为实际全量通过。
+
+
+P1-06-A最终Review（2026-11-11）：核对最新文件时版本写入已移入同一事务，新增版本写入失败回归17项通过；learn完整实际216 passed。版本/建表/分支逻辑正确，旧表/积分保留及失败原子性满足本切片。采用开发者最新实现，dev仅清理教学注释和未使用posts导入，learn不覆盖。保留最初事务边界问题与回归补充记录，未收到本组提示使用说明，不推定独立熟练。用户检查通过可继续的条件式确认满足，保存后进入P1-06-B本地显式命令入口；整个P1-06仍未完成。
