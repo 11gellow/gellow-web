@@ -71,3 +71,6 @@ P1-05-C本地参考：routes/posts.py接收路径slug，services/posts.py处理�
 
 
 P1-05-D参考：repositories/posts.py新增已发布列表（原datetime/时间/id倒序）及设置行SELECT；services/posts.py解析设置JSON文本、格式不合法保留原文，组装posts/settings；routes/posts.py增加旧公开接口与成功缓存。复用已写文章序列化，不逐篇重新查详情。没有写库或导入建表，site_settings仍为公开展示数据，不承载密钥或私有正文。
+
+
+P1-05-E参考：repositories/attachments.py按id参数化SELECT；services/attachments.py处理MIME/后缀分类、预览判定与Row→三字段字典或None；routes/attachments.py用BytesIO/send_file返回原bytes，URL名字不覆盖数据库名字。工厂注册不访问DB；公开成功缓存max_age=86400，缺失404显式no-store。旧公开表没有私有资源归属，不能承载未来私有Note附件。

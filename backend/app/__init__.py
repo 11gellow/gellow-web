@@ -8,6 +8,7 @@ from .config import load_config
 from .routes.health import health_bp
 from .routes.scores import scores_bp
 from .routes.posts import posts_bp
+from .routes.attachments import attachments_bp
 
 
 def create_app(config: Mapping[str, object] | None = None) -> Flask:
@@ -20,4 +21,5 @@ def create_app(config: Mapping[str, object] | None = None) -> Flask:
     app.register_blueprint(health_bp)
     app.register_blueprint(scores_bp)
     app.register_blueprint(posts_bp)
+    app.register_blueprint(attachments_bp)
     return app

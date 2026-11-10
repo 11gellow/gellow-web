@@ -120,3 +120,11 @@ P1-05-D Review（2026-11-06）：开发者说明借助提示、反复检查并�
 
 
 P1-05-D最终Review（2026-11-06）：设置键原样保留问题已修正，learn完整142 passed。parse_setting_value正确按JSONDecodeError回退，build_settings_map只解析值，get_public_content查询/循环/组合正确。开发者自述借助提示、反复检查和尝试完成，并在Review反馈后修正键名处理，不记独立熟练。优先整合其实现，dev仅清理完成注释与未使用unittest导入，learn源码保留。用户条件式继续确认已满足，完成回归和本地保存后进入P1-05-E既有公开附件读取切片，非私有附件实现或生产迁移。
+
+
+## P1-05-E：公开文件分类与读取（待尝试）
+
+D原136通过后Review补出键名解析边界，开发者修正后两边142通过并整合cefb7af。保留提示/反复尝试/Review后修正的记录，不记独立熟练。E先讲访客点击附件的完整流程，再讲MIME与后缀、Path.suffix/lower/startswith、集合in/or/优先级、分类字符串与预览bool的区别、bytes/BytesIO/send_file职责。连续编写classify_attachment/is_inline_attachment/get_public_attachment；已给后缀集合/SQL/路由/测试。dev176通过，learn旧142通过、新首项占位失败，未预记本组掌握。详见[P1_05_E](P1_05_E.md)。
+
+
+P1-05-E最终Review（2026-11-10）：learn完整176 passed，分类优先级/布尔预览/按id查询与原始bytes保留均正确。if not row在本查询固定三列Row或None的约定下正确；未修改其逻辑。优先采用开发者函数，dev清理已完成教学注释、缩进和未使用tkinter.constants.OFF导入；learn源码保留。未收到本组提示使用说明，不推定独立熟练。用户“如果没问题可以进入下一阶段”为通过后的本地保存及继续授权。
