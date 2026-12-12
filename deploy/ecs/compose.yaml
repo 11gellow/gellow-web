@@ -1,0 +1,14 @@
+services:
+  web:
+    image: gellow-web:phase1-9bdb424
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    volumes: ["./data:/data"]
+    ports: ["127.0.0.1:18551:8080"]
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"

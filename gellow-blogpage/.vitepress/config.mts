@@ -158,7 +158,7 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        "^/api/(health|scores|content|attachments)(/|[?]|$)": `http://127.0.0.1:${localApiPort}`,
+        "^/api/(health|scores|content|attachments|auth)(/|[?]|$)": `http://127.0.0.1:${localApiPort}`,
       },
     },
     plugins: [publicAssetDevServer(), localDraftServer()],

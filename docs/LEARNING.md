@@ -1,6 +1,6 @@
 # 学习状态
 
-2026-12-13 最新进度　教学暂停，直接在 dev 按整个 Phase 开发和验收，子任务之间不停下确认。Phase 1 本地验收完成，下一阶段为 Phase 2 注册与本地认证。详见 dev 的 docs/PHASE1_ACCEPTANCE.md。线上切换另行授权。
+2026-12-13 最新安排　方案 D，保留 Vercel + Turso，目标区域东京 hnd1。暂停 ECS 公网切换，不改 DNS。Phase 2 本地开发验收完成，线上未发布。教学暂停，开发在 dev 按整阶段推进。详见 docs/PHASE2.md。
 
 **2026-12-13 当前安排（优先于下方历史记录）**　暂停 P1-06-B，保留已有代码与练习。先在 learn 阅读[积分全流程](../../gellow-web-learn/docs/RESTART_SCORES.md)，再按 [教学计划](TEACHING.md) 练习。恢复 CLI 时再看 learn 的 docs/P1_06_B.md。
 

@@ -10,7 +10,7 @@ def _run_scores_initialization(database: Path) -> bool:
     from . import create_app
     from .schema import initialize_local_scores
 
-    application = create_app({"DATABASE": str(database)})
+    application = create_app({"DATABASE": str(database), "DB_ENGINE": "sqlite"})
     with application.app_context():
         return initialize_local_scores()
 
@@ -65,7 +65,19 @@ def migrate_local_public(source: Path, destination: Path) -> None:
     click.echo("Verified public schema (version 2). Original database retained.")
 
 
+@click.command("init-local-auth")
+@click.option("--database", required=True, type=LocalDatabasePath(
+    path_type=Path, dir_okay=False, resolve_path=True))
+def init_auth(database):
+    from . import create_app
+    from .auth_schema import initialize_auth
+    with create_app({"DATABASE": str(database), "DB_ENGINE": "sqlite"}).app_context():
+        initialize_auth()
+    click.echo("Local accounts initialized.")
+
+
 def init_app(app) -> None:
     # Registration does not create an app, connect, create folders or initialize SQL.
+    app.cli.add_command(init_auth)
     app.cli.add_command(init_local_scores_command)
     app.cli.add_command(migrate_local_public)

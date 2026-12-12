@@ -87,3 +87,5 @@ P1-06-B参考：app/schema_cli.py注册init-local-scores，Click必填--database
 P1-06-C 的 public_schema.py 将公开库版本提升到 2，包含 scores、blog_posts、site_settings 和 attachments。原 init-local-scores 仅支持 v1，v2 不再运行该命令。应用启动不执行迁移。
 
 新后端使用根 backend/app 工厂。VitePress 开发服务器将指定公开 API 转到本机 Flask，浏览器保持同源。生产入口仍沿用旧配置。详见 [Phase 1](PHASE1_ACCEPTANCE.md)。
+
+Phase 2 新增同源 /account 和 /api/auth/*。数据库由 GELLOW_DB_ENGINE 选择，Vercel 独立构建包固定 Turso。账号结构与公开表分开初始化，禁止使用 Phase 1 四表迁移器或校验器处理已加入账号表的数据库。见 [Phase 2](PHASE2.md)。

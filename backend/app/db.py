@@ -1,6 +1,7 @@
-"""Lazy local SQLite connections and an explicit, non-nested transaction scope."""
+"""Lazy application connections and an explicit, non-nested transaction scope."""
 from contextlib import contextmanager
 from pathlib import Path
+import os
 import sqlite3
 
 from flask import current_app, g
@@ -19,10 +20,17 @@ def _open_connection(database: str) -> sqlite3.Connection:
     return connection
 
 
-def get_db() -> sqlite3.Connection:
+def get_db():
     """Reuse one connection inside the current Flask application context."""
     if "db" not in g:
-        g.db = _open_connection(current_app.config["DATABASE"])
+        engine = current_app.config["DB_ENGINE"]
+        if engine == "sqlite":
+            g.db = _open_connection(current_app.config["DATABASE"])
+        elif engine == "turso":
+            from .turso import Turso
+            g.db = Turso(os.getenv("TURSO_DATABASE_URL", ""), os.getenv("TURSO_AUTH_TOKEN", ""))
+        else:
+            raise RuntimeError("Unsupported DB_ENGINE")
     return g.db
 
 
@@ -56,6 +64,16 @@ def transaction():
         except BaseException:
             connection.rollback()
             raise
+
+
+@contextmanager
+def single_write():
+    """One statement only. Turso closes the stream in the same HTTP request."""
+    if current_app.config["DB_ENGINE"] == "turso":
+        yield get_db()
+    else:
+        with transaction() as db:
+            yield db
 
 
 def init_app(app) -> None:

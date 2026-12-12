@@ -136,3 +136,5 @@ D-009本地命令入口补充（2026-11-11）：按P1-06显式初始化/命令�
 2026-12-13 P1-06-C 使用 SQLite backup 复制离线只读源库，在副本事务内升级到 v2。相较原地 ALTER，需额外磁盘空间，但失败无需修复源库。恢复点仅包含复制时的数据，切换后新增数据要单独核对。
 
 2026-12-13 开发期使用 VitePress 局部代理，避免对所有来源开放跨域或接管既有上传入口。生产路由保持不变，静态构建本身不提供代理。会话默认 host-only、Secure、HttpOnly、SameSite=Lax，后续真实登录须使用 HTTPS。按最新指令整阶段验收，暂停练习，不将 learn 合并到 dev。
+
+2026-12-13 用户选择 D，暂停 ECS 切换。Turso 主机显示 aws-ap-northeast-1，函数目标选择东京 hnd1，避免原有跨太平洋调用。先验证预览环境再发布。使用 HTTPS pipeline，WebSocket 实测握手失败。账号使用 Werkzeug scrypt、Flask 签名会话加服务端撤销记录和 Flask-WTF CSRF。代价是登录需要多次数据库操作。

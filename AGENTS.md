@@ -1,6 +1,6 @@
 # Gellow Web 开发入口
 
-2026-12-13 最新进度　教学暂停，直接在 dev 按整个 Phase 开发和验收，子任务之间不停下确认。Phase 1 本地验收完成，下一阶段为 Phase 2 注册与本地认证。详见 dev 的 docs/PHASE1_ACCEPTANCE.md。线上切换另行授权。
+2026-12-13 最新安排　方案 D，保留 Vercel + Turso，目标区域东京 hnd1。暂停 ECS 公网切换，不改 DNS。Phase 2 本地开发验收完成，线上未发布。教学暂停，开发在 dev 按整阶段推进。详见 docs/PHASE2.md。
 
 两份用户规范是长期依据，必须同时遵守：[总规划](docs/specs/DEVELOPMENT.md)、[学习与双分支规范](docs/specs/LEARNING_WORKFLOW.md)。它们是用户于 2026-11-04 提供的原文；新指令优先，冲突须记录，不静默改写历史。
 

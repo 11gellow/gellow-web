@@ -1,0 +1,11 @@
+[Unit]
+Description=Gellow SQLite online backup
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -B /srv/gellow-web/backup.py
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/gellow-web/backups
+TimeoutStartSec=300

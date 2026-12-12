@@ -32,7 +32,7 @@ def isolated_runtime(monkeypatch, tmp_path, request):
     monkeypatch.setattr(sqlite3, "connect", connector)
     monkeypatch.setitem(sys.modules, "libsql", None)
     monkeypatch.setitem(sys.modules, "dotenv", None)
-    for name in ("TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "GELLOW_SITE_NAME", "GELLOW_DATABASE_PATH"):
+    for name in ("GELLOW_LOCAL_HTTP", "GELLOW_SECRET_KEY", "GELLOW_DB_ENGINE", "TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "GELLOW_SITE_NAME", "GELLOW_DATABASE_PATH"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
 
