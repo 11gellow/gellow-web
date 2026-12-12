@@ -5,6 +5,11 @@ import { defineConfig } from "vitepress";
 import footnote from "markdown-it-footnote";
 import taskLists from "markdown-it-task-lists";
 
+const localApiPort = Number(process.env.GELLOW_DEV_API_PORT || 5001);
+if (!Number.isInteger(localApiPort) || localApiPort < 1 || localApiPort > 65535) {
+  throw new Error("Invalid GELLOW_DEV_API_PORT");
+}
+
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function localDraftServer() {
@@ -151,6 +156,11 @@ export default defineConfig({
     },
   },
   vite: {
+    server: {
+      proxy: {
+        "^/api/(health|scores|content|attachments)(/|[?]|$)": `http://127.0.0.1:${localApiPort}`,
+      },
+    },
     plugins: [publicAssetDevServer(), localDraftServer()],
   },
   buildEnd(siteConfig) {

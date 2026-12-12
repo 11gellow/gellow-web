@@ -3,7 +3,7 @@ from collections.abc import Mapping
 
 from flask import Flask
 
-from . import db, responses
+from . import db, responses, schema_cli
 from .config import load_config
 from .routes.health import health_bp
 from .routes.scores import scores_bp
@@ -19,6 +19,7 @@ def create_app(config: Mapping[str, object] | None = None) -> Flask:
         app.config.from_mapping(config)
     db.init_app(app)
     responses.init_app(app)
+    schema_cli.init_app(app)
     app.register_blueprint(health_bp)
     app.register_blueprint(scores_bp)
     app.register_blueprint(posts_bp)

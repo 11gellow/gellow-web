@@ -80,3 +80,10 @@ P1-05-F参考：FRONTEND_ROOT默认该工作区gellow-homepage/frontend，可cre
 
 
 P1-06-A参考：app/schema.py显式初始化本地scores表，CREATE_SCORES_SQL沿旧四列结构，SQLite PRAGMA user_version=1标识第一步。read_schema_version只读；create_scores_table不提交；initialize_local_scores使用现有transaction将建表/兼容校验/版本一起提交，重复只校验返回False。校验完整提供，拒绝不兼容旧结构和未知版本，不删旧表/数据；工厂不导入或自动调用初始化。仅临时库验证，未新增CLI、其它表迁移或Turso适配。
+
+
+P1-06-B参考：app/schema_cli.py注册init-local-scores，Click必填--database解析为本地Path；完整helper为目标创建独立app/context并调用A的initialize_local_scores，不改原app配置或复用缓存g.db，退出由close_db清理。格式化函数bool→str，命令成功echo，预期RuntimeError/sqlite3.Error/OSError转ClickException退出1。工厂仅注册命令，不建立文件/表；使用Flask现有Click依赖，无新依赖/锁文件变化。
+
+P1-06-C 的 public_schema.py 将公开库版本提升到 2，包含 scores、blog_posts、site_settings 和 attachments。原 init-local-scores 仅支持 v1，v2 不再运行该命令。应用启动不执行迁移。
+
+新后端使用根 backend/app 工厂。VitePress 开发服务器将指定公开 API 转到本机 Flask，浏览器保持同源。生产入口仍沿用旧配置。详见 [Phase 1](PHASE1_ACCEPTANCE.md)。

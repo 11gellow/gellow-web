@@ -1,6 +1,6 @@
 # 新 Flask 后端：开发与依赖管理
 
-这是与旧 gellow-homepage/backend/app.py 并行的最小工程，不迁移旧业务，不连接数据库，不修改现有部署入口。
+新版 Flask 工厂已支持本地 SQLite、积分、公开文章、设置、附件与首页。旧线上入口保持不变。参见 [Phase 1 验收和回退](../docs/PHASE1_ACCEPTANCE.md)。
 
 - app/__init__.py：create_app 创建新的 Flask 应用，加载配置、注册路由并返回应用。
 - app/config.py：每次创建应用时读取 GELLOW_SITE_NAME；空白使用默认名，调用方传入配置可覆盖它。
@@ -72,3 +72,28 @@ P1-05-F提供旧主页/静态文件本地读取，FRONTEND_ROOT默认工作区ge
 
 
 P1-06-A显式本地scores表初始化（只含版本1第一切片），无导入建表或CLI；先读../docs/P1_06_A.md。新增16/完整215目标。不要把本地测试当作生产迁移验收，其余表/备份升级/部署仍待后续。
+
+
+P1-06-B 在 backend 目录运行以下命令，显式指定本地 SQLite 文件。
+
+```powershell
+uv run --locked python -m flask --app app:create_app init-local-scores --database ./instance/scores.sqlite3
+```
+
+首次运行创建版本 1 的积分表，重复执行保留已有成绩。命令不使用环境变量选择写入路径。请使用普通本地文件路径，避免 URI、网络共享路径和内存库。启动 API 时将 GELLOW_DATABASE_PATH 指向同一文件。此命令不初始化文章或附件表。
+
+## P1-06-C 离线迁移本地公开库
+
+停止写入后在 backend 目录运行。只使用已确认可公开的本地 SQLite 数据，迁移会完整复制库内数据，不会筛除私有内容。先保留独立备份。新文件的父目录必须存在。
+
+```powershell
+uv run --locked python -m flask --app app:create_app migrate-local-public --source ./instance/scores.sqlite3 --destination ./instance/public-v2.sqlite3
+```
+
+命令以只读方式打开源，拒绝覆盖目标。支持无版本的旧公开表、v1 积分库和已完整的 v2。补齐缺失的旧版公开表，检查列、唯一索引、完整性和外键，不填充示例内容。未知表、视图、触发器、异常版本或结构冲突需先人工核对。
+
+验收时将 GELLOW_DATABASE_PATH 指向新库绝对路径并重启本地应用，核对成绩、公开文章、设置和附件。确认前保持停写。若失败，停止新应用并恢复原路径与原应用版本。若新库已接收写入，保留两份库并先核对增量。原 v1 库仅支持积分。此次流程不适用于远程 Turso。
+
+## 同源联调
+
+安装 gellow-blogpage 的前端依赖后，在 backend 执行 `uv run --locked python check_local.py`。脚本运行临时数据库与两个本地服务，使用真实 HTTP 请求验证代理，结束后关闭服务。手动联调请先准备 v2 库，按上文设置 GELLOW_DATABASE_PATH 并运行 Flask，然后在 gellow-blogpage 执行 `npm run dev` 并访问它打印的地址下的 /arcade.html。默认后端端口 5001，可用 GELLOW_DEV_API_PORT 覆盖。

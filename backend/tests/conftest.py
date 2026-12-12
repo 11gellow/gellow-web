@@ -19,7 +19,13 @@ def isolated_runtime(monkeypatch, tmp_path, request):
 
     def temporary_connect(database, *args, **kwargs):
         if database != ":memory:":
-            assert Path(database).resolve().is_relative_to(tmp_path.resolve()), "Tests must use tmp_path"
+            path = Path(database)
+            if kwargs.get("uri"):
+                uri, query = database.split("?", 1)
+                assert query == "mode=ro"
+                path = Path.from_uri(uri)
+                assert path.as_uri() == uri
+            assert path.resolve().is_relative_to(tmp_path.resolve()), "Tests must use tmp_path"
         return native_connect(database, *args, **kwargs)
 
     connector = temporary_connect if request.node.get_closest_marker("sqlite") else forbidden

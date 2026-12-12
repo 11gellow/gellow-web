@@ -24,13 +24,7 @@ function getBackendBaseUrl() {
     return window.GELLOW_CONTENT_API_BASE.trim().replace(/\/$/, "");
   }
 
-  if (
-    window.location.protocol === "file:" ||
-    window.location.hostname === "127.0.0.1" ||
-    window.location.hostname === "localhost"
-  ) {
-    return LOCAL_BACKEND_BASE;
-  }
+  if (window.location.protocol === "file:") return LOCAL_BACKEND_BASE;
 
   if (
     window.location.hostname.endsWith("vercel.app") ||
