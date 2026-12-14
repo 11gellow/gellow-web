@@ -1,84 +1,318 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>账号中心 · Gellow Blog</title>
+<link rel="icon" href="/assets/favicon-blog.svg">
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#49315d,#180f29 70%);color:#fff5e0;font:16px/1.6 system-ui;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:min(100%,410px);background:#2c1d40;border:2px solid #76568b;box-shadow:7px 7px #090e1d;padding:clamp(20px,6vw,36px)}
-a{font:bold 14px monospace;letter-spacing:2px;text-decoration:none;color:#85efd5}
-h1{margin:24px 0;font-size:28px;overflow-wrap:anywhere}label{display:block;margin:16px 0 6px}input,button{font:inherit;padding:12px;width:100%;border:1px solid #66728e;background:#0e1427;color:inherit;border-radius:2px}
-button{cursor:pointer;margin-top:18px;background:#ffcf70;color:#15192b;font-weight:bold;border:0;box-shadow:0 4px #ab703b}
-button:disabled{opacity:.55;cursor:wait}#toggle{background:none;box-shadow:none;color:#85efd5;margin-top:10px}
-#msg{color:#ffd89b;min-height:1.5em;margin:12px 0 0}small,p{color:#b3c1dd;overflow-wrap:anywhere}:focus-visible{outline:3px solid #85efd5;outline-offset:3px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#110c20;--cream:#fff4d8;--mint:#78f6ce;--gold:#ffda73;--dim:#c4b4dc}
+body{margin:0;background:#17102d;color:var(--cream);font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+a,button,input{font:inherit;color:inherit}
+button,a{cursor:pointer;touch-action:manipulation}
+a{text-decoration:none}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+.screen{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(18px,4vh,44px) 5vw}
+header,footer,.rail,.tabs,.field,.home,.status{display:flex;align-items:center}
+header,footer,.rail{justify-content:space-between}
+.mono,footer,.rail,.status{font:700 13px/1.35 Consolas,monospace;letter-spacing:.12em}
+.home{gap:12px;font-size:14px;font-weight:700}
+.home svg{width:22px;color:var(--gold)}
+.home:hover,.home:focus-visible{color:var(--gold)}
+.status{gap:12px;color:#e4d5fa}
+.hearts{width:78px;height:20px;color:#ff7798;filter:drop-shadow(0 3px #682850)}
+main{width:min(1040px,100%);margin:auto;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:8%;padding:24px 0}
+.hero{align-self:start;margin-top:clamp(0px,calc(40vh - 293px),58px);filter:drop-shadow(0 4px #200f39)}
+#logo{width:100%;image-rendering:pixelated;display:block}
+.kicker{color:var(--mint);margin:0 0 18px;display:flex;align-items:center;gap:14px;font-size:15px}
+.kicker:before,.kicker:after{content:"";background:currentColor;width:30px;height:4px;box-shadow:0 7px #4f9a9e}
+.subtitle{display:flex;align-items:center;gap:16px;font-size:clamp(15px,1.5vw,21px);letter-spacing:.24em;color:#ffe7c7;margin:16px 0}
+.subtitle:after{content:"";height:12px;flex:1;background:repeating-linear-gradient(115deg,#ffa2a7 0 8px,transparent 8px 14px)}
+.console{position:relative;background:#342346;box-shadow:0 0 0 4px var(--ink),0 10px 0 4px #120a20,0 24px 55px #12092088;border:4px solid #9269a6;border-bottom-color:#5b3c78;padding:10px;min-width:0}
+.rail{padding:3px 6px 12px;color:#e5c5f6;font-size:11px;letter-spacing:.16em}
+.rail i{width:10px;height:10px;border:2px solid #171025;background:linear-gradient(135deg,#be97ce 42%,#50395c 43% 57%,#be97ce 58%)}
+.panel{background:#211832;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px #533a6b;padding:26px clamp(20px,2.3vw,36px) 22px}
+h1{font-size:26px;letter-spacing:.06em;margin:0 0 18px;overflow-wrap:anywhere;line-height:1.35}
+h1:before{content:"";display:inline-block;width:8px;height:8px;background:var(--mint);box-shadow:0 8px var(--mint),0 -8px var(--mint),7px 0 var(--mint);margin:0 20px 5px 0}
+.tabs{border-bottom:2px solid #4d3a65;margin-bottom:20px}
+.tabs button{flex:1;padding:6px 0 11px;color:var(--dim);font-weight:700;letter-spacing:.12em;position:relative}
+.tabs [aria-selected=true]{color:var(--gold)}
+.tabs [aria-selected=true]:after{content:"";position:absolute;inset:auto 0 -3px;height:4px;background:var(--gold)}
+label{display:block;margin:15px 0 7px;font-size:14px;font-weight:650}
+.field{background:#150f23;border:2px solid #695185;box-shadow:inset 0 3px #100a1b;color:#ac94cd;padding:0 12px;gap:10px}
+.field:focus-within{border-color:var(--mint);color:var(--mint)}
+svg.icon{width:20px;height:20px;flex:none;fill:currentColor}
+input{background:none;border:0;padding:12px 0;width:100%;min-width:0;color:var(--cream);outline:0!important;border-radius:0}
+input::placeholder{color:#a193b4;font-size:14px}
+#reveal{display:grid;place-items:center;width:32px;min-height:40px}
+#reveal:hover,#reveal[aria-pressed=true]{color:var(--mint)}
+small,#profile{color:var(--dim);font-size:13px;display:block;margin-top:6px;overflow-wrap:anywhere}
+.action{margin:23px 0 7px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:var(--gold);color:#35203d;border:3px solid var(--ink);box-shadow:inset 0 4px #fff1aa,0 5px #b86b44,0 8px var(--ink);font-weight:900;letter-spacing:.18em;padding:12px}
+.action:hover{background:#ffe795}
+.action:active{transform:translateY(4px);box-shadow:0 3px var(--ink)}
+button:disabled{opacity:.65;cursor:wait}
+#msg{font-size:14px;color:#ffabbb;margin:12px 0 0}
+#msg:empty{display:none}
+#msg.ok{color:var(--mint)}
+.deck{display:flex;align-items:center;gap:7px;padding:14px 6px 2px}
+.deck i{background:#fd719a;border:2px solid #180f27;width:13px;height:13px;box-shadow:inset 0 2px #fff6}
+.deck i:nth-child(2){background:var(--gold)}.deck i:nth-child(3){background:var(--mint)}
+.deck:after{content:"";width:68px;height:12px;margin-left:auto;background:repeating-linear-gradient(110deg,#160e23 0 4px,transparent 4px 8px)}
+footer{color:#d5c5ed;font-size:11px;text-shadow:0 2px #130e26}
+@media(max-width:800px){
+.screen{padding:18px max(18px,5vw)}
+main{display:block;width:min(425px,100%);padding:25px 0}
+.hero{margin:0 auto 20px;width:63%}
+.subtitle,.kicker,.status .mono{display:none}
+.panel{padding:20px}
+h1{font-size:23px;margin-bottom:10px}
+.tabs{margin-bottom:12px}
+footer{font-size:10px}
+}
+@media(max-height:740px){.screen{padding-block:12px}main{padding-block:18px}.panel{padding-block:16px}.hero{margin-top:0}.deck{padding-top:9px}label{margin-top:11px}}
 </style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="screen">
+<header>
+<a href="/" class="home"><svg viewBox="0 0 12 10" fill="currentColor" aria-hidden="true"><path d="M4 0h2v2H4v2h8v2H4v2h2v2H4V8H2V6H0V4h2V2h2z"/></svg>返回博客</a>
+<div class="status"><span class="mono">PLAYER 01</span><svg class="hearts" viewBox="0 0 35 9" fill="currentColor" aria-hidden="true"><path id="heart" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H4V8H3V7H2V6H1V5H0V1h1z"/><use href="#heart" x="12"/><use href="#heart" x="24"/></svg></div>
+</header>
 <main>
-<a href="/">◀ GELLOW BLOG · 返回首页</a>
-<h1>登录</h1>
-<form hidden>
-<label for="identity">用户名或邮箱</label>
-<input id="identity" autocomplete="username" required maxlength="320">
-<div hidden>
-<small>3–24 个汉字、字母、数字或下划线</small>
-<label for="email">邮箱</label><input type="email" id="email" autocomplete="email" maxlength="254">
+<div class="hero">
+<div class="mono kicker">PLAYER SELECT</div>
+<canvas id="logo" width="92" height="23" role="img" aria-label="Gellow"></canvas>
+<div class="mono subtitle">GELLOW BLOG</div>
 </div>
-<label for="password">密码</label><input id="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password">
+<div class="console">
+<div class="rail"><i></i> GELLOW &nbsp; / &nbsp; PLAYER ID <i></i></div>
+<div class="panel">
+<h1>玩家登录</h1>
+<form hidden>
+<div class="tabs" role="tablist" aria-label="账号操作">
+<button type="button" role="tab" aria-selected="true" id="signin">登录</button>
+<button type="button" role="tab" aria-selected="false" id="signup">注册</button>
+</div>
+<label id="identityLabel" for="identity">用户名或邮箱</label>
+<div class="field"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6v1h1v5h-1v1H5V7H4V2h1zM4 9h8v1h2v1h1v4H1v-4h1v-1h2z"/></svg>
+<input id="identity" autocomplete="username" required maxlength="320" placeholder="输入用户名或邮箱"></div>
+<div id="extra" hidden>
+<small>3–24 个汉字、字母、数字或下划线</small>
+<label for="email">邮箱</label>
+<div class="field"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14v2h-2v2h-2v2H9v1H7V9H5V7H3V5H1zM1 7h2v2h2v2h2v1h2v-1h2V9h2V7h2v7H1z"/></svg><input type="email" id="email" autocomplete="email" maxlength="254" placeholder="输入邮箱地址"></div>
+</div>
+<label for="password">密码</label>
+<div class="field"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5 1h6v2h2v4h1v8H2V7h1V3h2zM5 7h6V3H5zM7 9h2v4H7z"/></svg>
+<input id="password" type="password" required minlength="12" maxlength="128" placeholder="输入密码" autocomplete="current-password">
+<button type="button" id="reveal" aria-label="显示密码" aria-pressed="false"><svg class="icon" viewBox="0 0 18 14" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h10v2h2v2h2v3h-2v2h-2v1H4v-1H2V9H0V6h2V4h2zM5 4v2H3v3h2v1h8V9h2V6h-2V4zM7 5h4v4H7z"/></svg></button>
+</div>
 <small>12–128 个字符</small>
-<button id="submitBtn">登录</button>
-<button id="toggle" type="button">还没有账号？注册</button>
+<button class="action" type="submit"><span aria-hidden="true">▶</span><span id="submitBtn">登录</span></button>
 </form>
-<section hidden><p id="profile"></p><button id="logout">退出登录</button></section>
+<section hidden><p id="profile"></p><button class="action" id="logout">退出登录</button></section>
 <p id="msg" role="status">正在检查登录状态…</p>
+<button class="action" id="retry" hidden>重新连接</button>
+</div>
+<div class="deck" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
 </main>
+<footer><span>© GELLOW BLOG</span><span>1P &nbsp; • &nbsp; FREE PLAY</span></footer>
+</div>
 <script>
-const $ = s => document.querySelector(s);
-const form=$('form'), pwd=$('#password'), msg=$('#msg');
+// Integer pixels keep the title and skyline crisp at every screen size.
+function paint(canvas) {
+  const ctx=canvas.getContext('2d');
+  return (color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+}
+const glyphs=[
+  ['0111110','1100000','1100000','1101111','1100011','1100011','0111110'],
+  ['111111','110000','110000','111110','110000','110000','111111'],
+  ...Array(2).fill(['110000','110000','110000','110000','110000','110000','111111']),
+  ['0111110','1100011','1100011','1100011','1100011','1100011','0111110'],
+  ['110000011','110000011','110000011','110010011','110111011','111101111','011000110']
+];
+const logo=paint(document.querySelector('#logo'));
+let offset=1;
+for(const glyph of glyphs){
+  for(const [shadow,dy] of [['#170e2b',6],['#af3c70',4],['#ff825d',2],[null,0]]){
+    glyph.forEach((line,y)=>[...line].forEach((bit,x)=>{
+      if(bit==='1')logo(shadow || ['#fffbe0','#ffefac','#ffe897','#ffde80','#ffd06a','#ffbc66','#ffad66'][y],offset+x*2,1+y*2+dy,2,2);
+    }));
+  }
+  offset+=glyph[0].length*2+2;
+}
+function drawCity(){
+  const sky=document.querySelector('#sky');
+  const w=sky.width=Math.ceil(innerWidth/3),h=sky.height=Math.ceil(innerHeight/3);
+  const box=paint(sky);
+  let seed=77;
+  const rand=n=>{seed=seed*16807%2147483647;return Math.floor(seed/2147483647*n)};
+  const horizon=Math.floor(h*.77);
+  const gradient=sky.getContext('2d').createLinearGradient(0,0,0,horizon);
+  ['#100e29','#221643','#43205f','#893e79','#ed7781'].forEach((c,i)=>gradient.addColorStop(i/4,c));
+  box(gradient,0,0,w,h);
+  for(let i=0;i<w*h/650;i++){
+    const x=rand(w),y=rand(horizon);
+    const color=['#896499','#d39bcf','#95cae9','#ffe7bc'][rand(4)];
+    box(color,x,y,1,1);
+    if(i%13===0){box(color,x-1,y,3,1);box(color,x,y-1,1,3)}
+  }
+  const cx=Math.floor(w*.27),r=Math.floor(Math.min(w*.13,h*.128));
+  for(let y=-r;y<r;y++){
+    const dx=Math.round(Math.sqrt(r*r-y*y));
+    if(y>0 && y%5<2)continue;
+    box(y<0?'#ffcf86':'#ff9b82',cx-dx,horizon-r-y,2*dx,1);
+  }
+  for(let i=0;i<24;i++){
+    const x=rand(w),y=horizon-rand(Math.floor(h*.29));
+    box('#ff99ad65',x,y,rand(45)+10,1);
+    box('#ffa3b552',x+8,y-1,rand(18)+4,1);
+  }
+  for(let layer=0;layer<3;layer++){
+    const wall=['#583265','#36214f','#1b1434'][layer];
+    for(let x=-4;x<w;){
+      const width=6+rand(10+layer*6);
+      const top=horizon-Math.floor((.05+rand(16)/100)*h*(1-layer*.15));
+      box(wall,x,top,width,horizon-top);
+      if(rand(3)){box(wall,x+2,top-3,width-4,3);box(wall,x+3,top-8,1,6);box('#ff87ab',x+3,top-9,1,1)}
+      for(let a=x+2;a<x+width-2;a+=4)for(let b=top+3;b<horizon-1;b+=4){
+        if(rand(4)===0)box(['#e775a3','#ffc689','#6fcabc','#ae76cb'][rand(4)],a,b,2,1);
+      }
+      x+=width+rand(3);
+    }
+  }
+  box('#150f2a',0,horizon,w,h-horizon);
+  for(let i=-18;i<=18;i++){
+    for(let y=0;y<h-horizon;y++){
+      box('#492457',Math.round(cx+i*(7+y*.72)),horizon+y,1,1);
+    }
+  }
+  for(let y=0;y<h-horizon;y+=Math.ceil(2+y*.36))box('#50265d',0,horizon+y,w,1);
+  box('#cb629a',0,horizon,w,1);
+  // A tiny arcade cabinet overlooking the skyline
+  if(innerWidth>800 && innerHeight>540){
+    const art=[
+      '  kkkkkkkkkkkkkkk  ',
+      ' kpaaaaaaaaaaaaapk ',
+      ' kpawwwwawawwwwapk ',
+      ' kpppppppppppppppk ',
+      '  kbbbbbbbbbbbbbk  ',
+      '  kbrmmmmmmmmmbbk  ',
+      '  kbrmkkkkkkkmbbk  ',
+      '  kbrmkkwkwkkmbbk  ',
+      '  kbrmkkkkkkkmbbk  ',
+      '  kbrmkwwwwwkmbbk  ',
+      '  kbrmmmmmmmmmbbk  ',
+      '  kbrbbbbbbbbbbbk  ',
+      ' kpprrpprrrraammpk ',
+      'kpppppppppppppppppk',
+      'kbbbbbbbbbbbbbbbbbk',
+      ' kprrrrrrrrrrrrrpk ',
+      ' kprbbbbbbbbbbbrpk ',
+      ' kprbbbbkkkbbbbrpk ',
+      ' kprbbbbkakbbbbrpk ',
+      ' kprbbbbkkkbbbbrpk ',
+      ' kprbbbbbbbbbbbrpk ',
+      ' kpppppppppppppppk ',
+      ' kkkkkkkkkkkkkkkkk '];
+    const colors={k:'#120e28',b:'#37315e',p:'#fa7398',r:'#985795',w:'#fff1b3',m:'#6ce5ce',a:'#ffbb61'};
+    const scale=Math.max(1,Math.floor(h/125));
+    const base=horizon+Math.floor(h*.08);
+    box('#100c24',cx-15*scale,base,30*scale,2*scale);
+    art.forEach((row,i)=>[...row].forEach((v,j)=>{
+      if(colors[v])box(colors[v],cx+(j-9)*scale,base+(i-art.length)*scale,scale,scale);
+    }));
+  }
+}
+drawCity();
+window.addEventListener('resize',drawCity);
+const $ = selector=>document.querySelector(selector);
+const form=$('form'),pwd=$('#password'),msg=$('#msg');
 let signup=false, token;
-async function api(path, data) {
-  const response = await fetch('/api/auth/'+path, data ? {
-    method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':token},
+async function api(path,data) {
+  const response=await fetch('/api/auth/'+path,data ? {
+    method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':token},
     body:JSON.stringify(data)
-  } : {});
+  } : {cache:'no-store'});
   const result=await response.json();
   if(result.csrfToken) token=result.csrfToken;
-  if(!response.ok && !(path==='me' && response.status===401)) throw Error(result.error?.message || '请求失败');
+  if(!response.ok && !(path==='me' && response.status===401)){
+    if(response.status===403) $('#retry').hidden=false;
+    throw Error(result.error?.message || '请求失败');
+  }
   return result.user;
 }
-function render(user,text='') {
+function showPassword(show){
+  pwd.type=show?'text':'password';
+  $('#reveal').setAttribute('aria-pressed',String(show));
+  $('#reveal').setAttribute('aria-label',show?'隐藏密码':'显示密码');
+}
+function render(user,text=''){
   pwd.value='';
+  showPassword(false);
   form.hidden=!!user;
   $('section').hidden=!user;
-  $('h1').textContent=user ? '欢迎，'+user.username : signup ? '注册账号' : '登录';
+  $('h1').textContent=user?'欢迎，'+user.username:signup?'创建账号':'玩家登录';
   $('#profile').textContent=user?.email || '';
-  $('label').textContent=signup ? '用户名' : '用户名或邮箱';
-  $('div').hidden=$('#email').disabled=!signup;
+  $('#identityLabel').textContent=signup?'用户名':'用户名或邮箱';
+  $('#identity').placeholder=signup?'给自己取个名字':'输入用户名或邮箱';
+  $('#extra').hidden=$('#email').disabled=!signup;
   $('#email').required=signup;
-  pwd.autocomplete=signup ? 'new-password' : 'current-password';
-  $('#submitBtn').textContent=signup ? '注册' : '登录';
-  $('#toggle').textContent=signup ? '已有账号？登录' : '还没有账号？注册';
+  pwd.autocomplete=signup?'new-password':'current-password';
+  $('#submitBtn').textContent=signup?'创建账号':'登录';
+  $('#signin').setAttribute('aria-selected',String(!signup));
+  $('#signup').setAttribute('aria-selected',String(signup));
+  msg.className='ok';
   msg.textContent=text;
+  $('#retry').hidden=true;
 }
-async function run(action) {
+async function run(action){
   const buttons=document.querySelectorAll('button');
   buttons.forEach(b=>b.disabled=true);
-  try { await action(); }
-  catch(e) { msg.textContent=e.message; pwd.value=''; }
-  finally { buttons.forEach(b=>b.disabled=false); }
+  form.setAttribute('aria-busy','true');
+  try {await action()}
+  catch(e){
+    msg.className='';
+    msg.textContent=e instanceof TypeError || e instanceof SyntaxError?'连接失败，请稍后重试。':e.message;
+    pwd.value='';
+    if(form.hidden && $('section').hidden)$('#retry').hidden=false;
+  } finally {
+    buttons.forEach(b=>b.disabled=false);
+    form.removeAttribute('aria-busy');
+  }
 }
-$('#toggle').onclick=()=>{signup=!signup;render(null);};
+function mode(next){if(signup!==next){signup=next;render(null)}}
+$('#signin').onclick=()=>mode(false);
+$('#signup').onclick=()=>mode(true);
+$('.tabs').onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){
+    e.preventDefault();mode(!signup);$(signup?'#signup':'#signin').focus();
+  }
+};
+$('#reveal').onclick=()=>showPassword(pwd.type==='password');
 form.onsubmit=e=>{
   e.preventDefault();
+  if(form.hasAttribute('aria-busy'))return;
   run(async()=>{
     const identifier=$('#identity').value.trim();
-    if(signup) {
+    if(signup){
       await api('register',{username:identifier,email:$('#email').value,password:pwd.value});
       signup=false;
       render(null,'注册成功，请登录。');
-      pwd.focus();
-    } else render(await api('login',{identifier,password:pwd.value}));
+    }else render(await api('login',{identifier,password:pwd.value}));
   });
 };
-$('#logout').onclick=()=>run(async()=>{await api('logout',{});form.reset();render(null,'已退出登录。');});
-window.addEventListener('pageshow',()=>run(async()=>{await api('csrf');render(await api('me'));}));
+$('#logout').onclick=()=>run(async()=>{await api('logout',{});form.reset();render(null,'已退出登录。')});
+function connect(){
+  run(async()=>{await api('csrf');render(await api('me'))});
+}
+$('#retry').onclick=connect;
+window.addEventListener('pageshow',connect);
 </script>
+</body>
 </html>
