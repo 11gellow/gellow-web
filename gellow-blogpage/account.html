@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号中心 · Gellow Blog</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#49315d,#180f29 70%);color:#fff5e0;font:16px/1.6 system-ui;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,410px);background:#2c1d40;border:2px solid #76568b;box-shadow:7px 7px #090e1d;padding:clamp(20px,6vw,36px)}
+a{font:bold 14px monospace;letter-spacing:2px;text-decoration:none;color:#85efd5}
+h1{margin:24px 0;font-size:28px;overflow-wrap:anywhere}label{display:block;margin:16px 0 6px}input,button{font:inherit;padding:12px;width:100%;border:1px solid #66728e;background:#0e1427;color:inherit;border-radius:2px}
+button{cursor:pointer;margin-top:18px;background:#ffcf70;color:#15192b;font-weight:bold;border:0;box-shadow:0 4px #ab703b}
+button:disabled{opacity:.55;cursor:wait}#toggle{background:none;box-shadow:none;color:#85efd5;margin-top:10px}
+#msg{color:#ffd89b;min-height:1.5em;margin:12px 0 0}small,p{color:#b3c1dd;overflow-wrap:anywhere}:focus-visible{outline:3px solid #85efd5;outline-offset:3px}
+</style>
+<main>
+<a href="/">◀ GELLOW BLOG · 返回首页</a>
+<h1>登录</h1>
+<form hidden>
+<label for="identity">用户名或邮箱</label>
+<input id="identity" autocomplete="username" required maxlength="320">
+<div hidden>
+<small>3–24 个汉字、字母、数字或下划线</small>
+<label for="email">邮箱</label><input type="email" id="email" autocomplete="email" maxlength="254">
+</div>
+<label for="password">密码</label><input id="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password">
+<small>12–128 个字符</small>
+<button id="submitBtn">登录</button>
+<button id="toggle" type="button">还没有账号？注册</button>
+</form>
+<section hidden><p id="profile"></p><button id="logout">退出登录</button></section>
+<p id="msg" role="status">正在检查登录状态…</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const form=$('form'), pwd=$('#password'), msg=$('#msg');
+let signup=false, token;
+async function api(path, data) {
+  const response = await fetch('/api/auth/'+path, data ? {
+    method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':token},
+    body:JSON.stringify(data)
+  } : {});
+  const result=await response.json();
+  if(result.csrfToken) token=result.csrfToken;
+  if(!response.ok && !(path==='me' && response.status===401)) throw Error(result.error?.message || '请求失败');
+  return result.user;
+}
+function render(user,text='') {
+  pwd.value='';
+  form.hidden=!!user;
+  $('section').hidden=!user;
+  $('h1').textContent=user ? '欢迎，'+user.username : signup ? '注册账号' : '登录';
+  $('#profile').textContent=user?.email || '';
+  $('label').textContent=signup ? '用户名' : '用户名或邮箱';
+  $('div').hidden=$('#email').disabled=!signup;
+  $('#email').required=signup;
+  pwd.autocomplete=signup ? 'new-password' : 'current-password';
+  $('#submitBtn').textContent=signup ? '注册' : '登录';
+  $('#toggle').textContent=signup ? '已有账号？登录' : '还没有账号？注册';
+  msg.textContent=text;
+}
+async function run(action) {
+  const buttons=document.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);
+  try { await action(); }
+  catch(e) { msg.textContent=e.message; pwd.value=''; }
+  finally { buttons.forEach(b=>b.disabled=false); }
+}
+$('#toggle').onclick=()=>{signup=!signup;render(null);};
+form.onsubmit=e=>{
+  e.preventDefault();
+  run(async()=>{
+    const identifier=$('#identity').value.trim();
+    if(signup) {
+      await api('register',{username:identifier,email:$('#email').value,password:pwd.value});
+      signup=false;
+      render(null,'注册成功，请登录。');
+      pwd.focus();
+    } else render(await api('login',{identifier,password:pwd.value}));
+  });
+};
+$('#logout').onclick=()=>run(async()=>{await api('logout',{});form.reset();render(null,'已退出登录。');});
+window.addEventListener('pageshow',()=>run(async()=>{await api('csrf');render(await api('me'));}));
+</script>
+</html>

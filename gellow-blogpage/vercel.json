@@ -1,5 +1,12 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {"api/auth/*.py": {"includeFiles": "blog_auth/**"}},
+  "regions": ["hnd1"],
+  "rewrites": [{"source": "/account", "destination": "/account.html"}],
+  "headers": [{"source": "/account(.*)", "headers": [
+    {"key":"X-Frame-Options","value":"DENY"},
+    {"key":"Cache-Control","value":"no-store"}
+  ]}],
   "cleanUrls": false
 }

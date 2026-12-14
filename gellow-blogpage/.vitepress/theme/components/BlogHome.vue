@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AccountLink from "./AccountLink.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useData, useRouter } from 'vitepress';
 import { data as allPosts } from "../../../site/posts.data";
@@ -144,6 +145,7 @@ onBeforeUnmount(() => {
           <div class="subtitle">{{ directory ? 'Pick A Link To Explore' : 'Insert Coin To Read' }}</div>
         </div>
       </div>
+      <AccountLink />
     </div>
     <div class="reading-progress" role="progressbar" aria-label="文章列表浏览进度" :aria-valuenow="Math.round(scrollProgress * 100)" :aria-valuemin="0" :aria-valuemax="100">
       <div :style="{ clipPath: `inset(0 ${(1 - scrollProgress) * 100}% 0 0)` }"></div>

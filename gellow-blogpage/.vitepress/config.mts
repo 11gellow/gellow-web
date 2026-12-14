@@ -5,6 +5,11 @@ import { defineConfig } from "vitepress";
 import footnote from "markdown-it-footnote";
 import taskLists from "markdown-it-task-lists";
 
+const localApiPort = Number(process.env.GELLOW_DEV_API_PORT || 5001);
+if (!Number.isInteger(localApiPort) || localApiPort < 1 || localApiPort > 65535) {
+  throw new Error("Invalid GELLOW_DEV_API_PORT");
+}
+
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function localDraftServer() {
@@ -89,6 +94,11 @@ function publicAssetDevServer() {
     configureServer(server: { middlewares: { use(handler: Function): void } }) {
       server.middlewares.use((request: { url?: string }, response: any, next: () => void) => {
         const pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
+        if (pathname === "/account" || pathname === "/account.html") {
+          response.setHeader("Content-Type", "text/html; charset=utf-8");
+          response.end(readFileSync(resolve(projectRoot, "account.html")));
+          return;
+        }
         const isPublicAsset = pathname.startsWith("/assets/");
 
         if (!isPublicAsset) return next();
@@ -109,6 +119,7 @@ function publicAssetDevServer() {
 
 function copyPublicAssets(outDir: string) {
   mkdirSync(outDir, { recursive: true });
+  cpSync(resolve(projectRoot, "account.html"), resolve(outDir, "account.html"));
 
   for (const entry of publicEntries) {
     const source = resolve(projectRoot, entry);
@@ -151,6 +162,11 @@ export default defineConfig({
     },
   },
   vite: {
+    server: {
+      proxy: {
+        "^/api/(health|scores|content|attachments|auth)(/|[?]|$)": `http://127.0.0.1:${localApiPort}`,
+      },
+    },
     plugins: [publicAssetDevServer(), localDraftServer()],
   },
   buildEnd(siteConfig) {

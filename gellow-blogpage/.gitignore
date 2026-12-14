@@ -3,3 +3,5 @@ dist/
 note-dist/
 .vercel/
 .vitepress/cache/
+__pycache__/
+*.pyc
