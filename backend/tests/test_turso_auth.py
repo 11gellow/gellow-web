@@ -15,7 +15,7 @@ pytestmark = pytest.mark.sqlite
 def test_turso_auth(factory, monkeypatch):
     monkeypatch.setenv("TURSO_DATABASE_URL", "libsql://fixture.turso.io")
     monkeypatch.setenv("TURSO_AUTH_TOKEN", "test")
-    app = factory({"DB_ENGINE": "turso", "SECRET_KEY": "s"*40})
+    app = factory({"BLOG_AUTH": True, "DB_ENGINE": "turso", "SECRET_KEY": "s"*40})
     real_client = httpx.Client
     with closing(sqlite3.connect(":memory:", isolation_level=None)) as db:
         def handle(request):

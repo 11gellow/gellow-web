@@ -8,9 +8,12 @@ for (const file of ['2026-09-07-MeowMeowLOL', '2026-09-05-ai小文章', '2026-09
   const article = read('posts/' + file + '.html');
   assert(article.includes('Back To Note'));
 }
-assert.equal((note.match(/class="blog-entry pixel"/g) || []).length, 3);
+const posts = new URL('../site/posts/', import.meta.url);
+const noteCount = fs.readdirSync(posts).filter(file => file.endsWith('.md') &&
+  /^collection:\s*['"]?note['"]?\s*$/m.test(fs.readFileSync(new URL(file, posts), 'utf8').split('---')[1] || '')).length;
+assert.equal((note.match(/class="blog-entry pixel"/g) || []).length, noteCount);
 for (const title of ['LangChain', 'PROMPT', '>LLM<']) {
   assert(cards(note).toLowerCase().includes(title.toLowerCase()));
   assert(!cards(blog).toLowerCase().includes(title.toLowerCase()));
 }
-console.log('PASS: three notes migrated, absent from blog, old URLs render with Note return links.');
+console.log('PASS: original three notes migrated, absent from blog, old URLs render with Note return links.');

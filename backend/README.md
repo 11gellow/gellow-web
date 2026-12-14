@@ -98,4 +98,4 @@ uv run --locked python -m flask --app app:create_app migrate-local-public --sour
 
 安装 gellow-blogpage 的前端依赖后，在 backend 执行 `uv run --locked python check_local.py`。脚本运行临时数据库与两个本地服务，使用真实 HTTP 请求验证代理，结束后关闭服务。手动联调请先准备 v2 库，按上文设置 GELLOW_DATABASE_PATH 并运行 Flask，然后在 gellow-blogpage 执行 `npm run dev` 并访问它打印的地址下的 /arcade.html。默认后端端口 5001，可用 GELLOW_DEV_API_PORT 覆盖。
 
-[Phase 2 本地运行、认证与方案 D 发布说明](../docs/PHASE2.md)。
+账号入口仅属于 blog.gellow.top。参见 [Phase 2 本地运行、认证与方案 D 发布说明](../docs/PHASE2.md)。

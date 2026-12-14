@@ -11,7 +11,7 @@ LOGIN = dict(identifier="gellow", password=PASSWORD)
 
 @pytest.fixture
 def account(factory, tmp_path):
-    app = factory({"SECRET_KEY": "k"*40, "TESTING": True, "DATABASE": str(tmp_path/"account.db")})
+    app = factory({"BLOG_AUTH": True, "SECRET_KEY": "k"*40, "TESTING": True, "DATABASE": str(tmp_path/"account.db")})
     with app.app_context():
         initialize_auth()
         initialize_auth()
@@ -28,7 +28,7 @@ def post(client, endpoint, data, token=None):
 
 def test_lifecycle(account):
     c = account.test_client()
-    assert c.get("/account").status_code == 200
+    assert c.get("/account").status_code == 404
     assert c.get("/api/auth/me").status_code == 401
     assert post(c,"register",DATA).status_code == 201
     with account.app_context():
@@ -113,7 +113,7 @@ def test_limit(account,endpoint,limit):
 
 
 def test_unconfigured_and_cli(factory,tmp_path,monkeypatch):
-    app=factory()
+    app=factory({"BLOG_AUTH": True})
     assert app.test_client().get("/api/auth/csrf").status_code==503
     monkeypatch.setenv("GELLOW_DB_ENGINE","turso")
     path=tmp_path/"local.sqlite3"
@@ -139,5 +139,8 @@ def test_cross_site_and_oversize_requests(account):
     assert post(c, "register", dict(DATA, username="x"*8500)).status_code == 413
 
 
-def test_home_account_link(account):
-    assert b'href="/account"' in account.test_client().get("/").data
+def test_warp_has_no_accounts(factory):
+    client = factory({"SECRET_KEY": "x"*40}).test_client()
+    assert b'href="/account"' not in client.get("/").data
+    assert client.get("/account").status_code == 404
+    assert client.get("/api/auth/csrf").status_code == 404

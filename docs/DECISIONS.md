@@ -1,5 +1,7 @@
 # 长期技术决策
 
+2026-12-14 用户更正主页为 blog.gellow.top。账号中心 /account 和同源 /api/auth/* 仅部署在 personal-blog，Warp 不加载认证。已按授权备份并新增认证表，原有四张表逐行核对通过。博客生产变量独立配置。开发环境先执行 python backend/sync_blog.py --check 验证函数代码，再在本地 Flask 设置 GELLOW_BLOG_LOCAL=1 并启动 VitePress。旧版独立打包步骤不再用于账号发布。
+
 日期均为 2026-11-04。已确认只记录用户授权的基线；候选不构成实施授权。
 
 ## D-001｜保留网站、模块化单体与教学工作流

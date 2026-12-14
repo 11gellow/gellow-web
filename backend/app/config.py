@@ -7,6 +7,7 @@ def load_config() -> dict[str, object]:
     # Evaluate per application creation, rather than capturing environment at import.
     default_database = str(Path(__file__).resolve().parents[1] / "instance" / "gellow.sqlite3")
     return {
+        "BLOG_LOCAL": os.getenv("GELLOW_BLOG_LOCAL") == "1" and not os.getenv("VERCEL"),
         "SECRET_KEY": os.getenv("GELLOW_SECRET_KEY"),
         "AUTH_LIFETIME": 43200,
         "DB_ENGINE": os.getenv("GELLOW_DB_ENGINE", "sqlite"),

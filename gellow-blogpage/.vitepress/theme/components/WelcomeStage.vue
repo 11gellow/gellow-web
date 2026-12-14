@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AccountLink from "./AccountLink.vue";
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { welcomeQuotes, welcomeSession } from '../welcome';
 import { createQuotePicker } from '../quote-shuffle.mjs';
@@ -173,6 +174,7 @@ onBeforeUnmount(() => {
   <section ref="stage" class="welcome-stage" :class="{ 'is-entering': entering || expanding }" aria-label="Gellow 博客欢迎页">
     <div ref="mask" class="welcome-mask"></div>
     <div class="welcome-decoration">
+      <AccountLink class="welcome-account" />
       <div class="construction-banner" :aria-label="'欢迎来的Gellow的blog，这里有各种折腾出来的小玩具，到处看看吧！'"><span class="construction-label">⚠ UNDER CONSTRUCTION</span><div class="marquee-window"><div class="marquee-track" aria-hidden="true"><span v-for="n in 2" :key="n">欢迎来的Gellow的blog，这里有各种折腾出来的小玩具，到处看看吧！&nbsp; ✦ &nbsp;</span></div></div></div>
       <p class="welcome-coordinate">PERSONAL PLAYGROUND / 001</p>
       <div class="welcome-title" aria-hidden="true">HELLO,<br /><span>EXPLORER.</span></div>
@@ -189,6 +191,7 @@ onBeforeUnmount(() => {
 <style>
 html { scrollbar-gutter: stable; }
 html.gellow-welcome-lock, html.gellow-welcome-lock body { overflow: hidden !important; overscroll-behavior: none; }
+.welcome-account { position:absolute; z-index:3; right:6%; top:1.5vh; }
 .welcome-stage { position: fixed; inset: 0; z-index: 80; overflow: hidden; color: #fff5cc; }
 .welcome-mask { position: fixed; inset: 0; width: 100%; height: 100%; border: 8px solid #0a0710; box-sizing: border-box; background: radial-gradient(ellipse at 28% 30%,#49305e 0,transparent 48%),radial-gradient(ellipse at 85% 85%,#1f3f514d,transparent 45%),linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px),#171021; background-size: auto,auto,40px 40px,40px 40px,auto; box-shadow: inset 0 0 0 1px #fff5cc35; }
 .welcome-decoration { position: absolute; inset: 0; transition: opacity .3s ease; }

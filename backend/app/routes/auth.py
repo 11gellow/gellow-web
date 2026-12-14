@@ -1,3 +1,4 @@
+import os
 from flask import Blueprint, current_app, request, session
 from flask_wtf.csrf import generate_csrf, validate_csrf
 from wtforms import ValidationError
@@ -27,7 +28,10 @@ def check_request():
             return error_response("invalid_type", "请提交 JSON", 415)
         if request.endpoint in ("auth.login", "auth.register"):
             limit = 10 if request.endpoint == "auth.login" else 5
-            if not auth.allowed(request.endpoint, request.remote_addr or "unknown", limit):
+            address = request.remote_addr or "unknown"
+            if os.getenv("VERCEL") == "1":
+                address = request.headers.get("X-Vercel-Forwarded-For", address).split(",")[0].strip()
+            if not auth.allowed(request.endpoint, address, limit):
                 return error_response("rate_limit", "尝试过多，请稍后再试", 429)
 
 

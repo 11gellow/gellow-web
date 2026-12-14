@@ -56,7 +56,7 @@ class Turso:
     def execute(self, sql, args=()):
         statement = {"sql": sql, "args": [_encode(x) for x in args]}
         commands = [{"type": "execute", "stmt": statement}]
-        keep = (self.in_transaction or sql == "BEGIN") and sql not in ("COMMIT", "ROLLBACK")
+        keep = (self.in_transaction or sql in ("BEGIN", "BEGIN IMMEDIATE")) and sql not in ("COMMIT", "ROLLBACK")
         if not keep:
             commands.append({"type": "close"})
         body = {"requests": commands}

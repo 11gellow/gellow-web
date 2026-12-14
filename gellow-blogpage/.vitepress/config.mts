@@ -94,6 +94,11 @@ function publicAssetDevServer() {
     configureServer(server: { middlewares: { use(handler: Function): void } }) {
       server.middlewares.use((request: { url?: string }, response: any, next: () => void) => {
         const pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
+        if (pathname === "/account" || pathname === "/account.html") {
+          response.setHeader("Content-Type", "text/html; charset=utf-8");
+          response.end(readFileSync(resolve(projectRoot, "account.html")));
+          return;
+        }
         const isPublicAsset = pathname.startsWith("/assets/");
 
         if (!isPublicAsset) return next();
@@ -114,6 +119,7 @@ function publicAssetDevServer() {
 
 function copyPublicAssets(outDir: string) {
   mkdirSync(outDir, { recursive: true });
+  cpSync(resolve(projectRoot, "account.html"), resolve(outDir, "account.html"));
 
   for (const entry of publicEntries) {
     const source = resolve(projectRoot, entry);

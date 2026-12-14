@@ -25,8 +25,6 @@ def build(destination, region):
             target = destination / source.name / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
-    if not (destination/"app/templates/account.html").is_file():
-        raise RuntimeError("Stage account sources before building")
     for name in ("pyproject.toml", "uv.lock", ".python-version"):
         shutil.copyfile(ROOT/name, destination/name)
     (destination/"index.py").write_text(

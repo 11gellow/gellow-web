@@ -18,7 +18,8 @@ def create_app(config: Mapping[str, object] | None = None) -> Flask:
     app.config.from_mapping(load_config())
     if config is not None:
         app.config.from_mapping(config)
-    app.register_blueprint(auth_bp)
+    if app.config.get("BLOG_AUTH") or (app.config.get("DB_ENGINE") == "sqlite" and app.config.get("BLOG_LOCAL")):
+        app.register_blueprint(auth_bp)
     db.init_app(app)
     responses.init_app(app)
     schema_cli.init_app(app)
