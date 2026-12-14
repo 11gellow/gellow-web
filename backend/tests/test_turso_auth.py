@@ -46,8 +46,20 @@ def test_turso_auth(factory, monkeypatch):
         assert login.status_code == 200
         assert c.get("/api/auth/me").json["user"]["username"] == "fixture"
         headers["X-CSRF-Token"] = login.json["csrfToken"]
+        assert c.get("/api/auth/note-access").status_code == 403
+        assert c.get("/api/auth/access").json["roles"] == ["user"]
         assert c.post("/api/auth/logout", json={}, headers=headers).status_code == 200
         assert c.get("/api/auth/me").status_code == 401
+        from blog_operator import cli
+        from click.testing import CliRunner
+        runner = CliRunner()
+        assert runner.invoke(cli, ["--host","wrong.turso.io","migrate"]).exit_code != 0
+        target = ["--host","fixture.turso.io"]
+        assert runner.invoke(cli, target+["migrate"]).exit_code == 0
+        outcome = runner.invoke(cli, target+["bootstrap","--user-id","1","--email",data["email"]],
+                                input=data["password"]+chr(10))
+        assert outcome.exit_code == 0
+        assert db.execute("SELECT count(*) FROM user_roles WHERE role='admin'").fetchone()[0] == 1
 
 
 def test_turso_rejects_unexpected_host():

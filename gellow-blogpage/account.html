@@ -74,6 +74,8 @@ h1{font-size:23px;margin-bottom:10px}
 footer{font-size:10px}
 }
 @media(max-height:740px){.screen{padding-block:12px}main{padding-block:18px}.panel{padding-block:16px}.hero{margin-top:0}.deck{padding-top:9px}label{margin-top:11px}}
+#access{margin:16px 0;padding:12px 14px;background:#160f26;border-left:3px solid #7cffcb;line-height:1.6}
+#roles{color:#7cffcb;font-size:14px}#rights{margin:5px 0 0;color:#efe3ff;font-size:13px}
 </style>
 </head>
 <body>
@@ -114,7 +116,8 @@ footer{font-size:10px}
 <small>12–128 个字符</small>
 <button class="action" type="submit"><span aria-hidden="true">▶</span><span id="submitBtn">登录</span></button>
 </form>
-<section hidden><p id="profile"></p><button class="action" id="logout">退出登录</button></section>
+<section hidden><p id="profile"></p>
+<div id="access"><strong id="roles"></strong><p id="rights"></p></div><button class="action" id="logout">退出登录</button></section>
 <p id="msg" role="status">正在检查登录状态…</p>
 <button class="action" id="retry" hidden>重新连接</button>
 </div>
@@ -245,6 +248,7 @@ async function api(path,data) {
     if(response.status===403) $('#retry').hidden=false;
     throw Error(result.error?.message || '请求失败');
   }
+  if(path==='me' && result.user) return {...result.user,roles:result.roles,permissions:result.permissions};
   return result.user;
 }
 function showPassword(show){
@@ -258,7 +262,12 @@ function render(user,text=''){
   form.hidden=!!user;
   $('section').hidden=!user;
   $('h1').textContent=user?'欢迎，'+user.username:signup?'创建账号':'玩家登录';
-  $('#profile').textContent=user?.email || '';
+  $('#profile').textContent=user ? '#'+user.id+' · '+user.email : '';
+  const labels={user:'普通用户',note_reader:'笔记读者',admin:'管理员'};
+  const rights={'note:read':'阅读受保护笔记','user:read':'查询用户','user:manage':'管理用户','role:assign':'分配角色'};
+  const roles=user?.roles || [];
+  $('#roles').textContent=roles.filter(r=>r!=='user'||roles.length===1).map(r=>labels[r]||r).join(' · ');
+  $('#rights').textContent=(user?.permissions||[]).map(p=>rights[p]||p).join('、') || '可浏览公开内容';
   $('#identityLabel').textContent=signup?'用户名':'用户名或邮箱';
   $('#identity').placeholder=signup?'给自己取个名字':'输入用户名或邮箱';
   $('#extra').hidden=$('#email').disabled=!signup;
@@ -304,7 +313,7 @@ form.onsubmit=e=>{
       await api('register',{username:identifier,email:$('#email').value,password:pwd.value});
       signup=false;
       render(null,'注册成功，请登录。');
-    }else render(await api('login',{identifier,password:pwd.value}));
+    }else {await api('login',{identifier,password:pwd.value});render(await api('me'));}
   });
 };
 $('#logout').onclick=()=>run(async()=>{await api('logout',{});form.reset();render(null,'已退出登录。')});

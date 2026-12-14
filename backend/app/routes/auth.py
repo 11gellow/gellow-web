@@ -1,10 +1,10 @@
 import os
-from flask import Blueprint, current_app, request, session
+from flask import Blueprint, current_app, g, request, session
 from flask_wtf.csrf import generate_csrf, validate_csrf
 from wtforms import ValidationError
 
 from ..responses import error_response, success_response
-from ..services import auth
+from ..services import auth, rbac
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -14,6 +14,8 @@ def check_request():
     if not current_app.secret_key or len(current_app.secret_key.strip()) < 32:
         return error_response("unavailable", "认证服务尚未配置", 503)
     if request.method == "POST":
+        if request.endpoint == "auth.assign_role" and not session.get("sid"):
+            return error_response("unauthenticated", "请先登录", 401)
         if request.headers.get("Sec-Fetch-Site") == "cross-site":
             return error_response("csrf", "请从本站操作", 403)
         request.max_content_length = 8192
@@ -39,6 +41,8 @@ def fields(*names):
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         raise ValueError("请求格式不正确")
+    if any(key in data for key in ("role", "roles", "permissions", "admin", "is_admin")):
+        raise ValueError("账号请求不能指定角色")
     for name in names:
         value = data.get(name)
         if not isinstance(value, str) or not value or len(value) > 320 or not value.isprintable():
@@ -79,12 +83,61 @@ def login():
 
 
 @bp.get("/me")
+@rbac.login_required
 def me():
-    user = auth.current_user(session.get("sid"))
+    user = g.blog_user
+    return success_response({
+        "user": auth.public_user(user),
+        "roles": user["roles"],
+        "permissions": user["permissions"],
+    })
+
+
+@bp.get("/access")
+def access():
+    user = rbac.principal()
     if not user:
-        session.pop("sid", None)
-        return error_response("unauthenticated", "请先登录", 401)
-    return success_response({"user": user})
+        return success_response({"roles": ["guest"], "permissions": []})
+    return success_response({"roles": user["roles"], "permissions": user["permissions"]})
+
+
+@bp.get("/note-access")
+@rbac.permission_required("note:read")
+def note_access():
+    return success_response({"allowed": True})
+
+
+@bp.get("/roles")
+@rbac.permission_required("user:read")
+def roles():
+    user_id = request.args.get("user_id", type=int)
+    if user_id is None or not 0 < user_id < 2**63:
+        return error_response("invalid_input", "用户编号无效", 400)
+    result = rbac.access_for(user_id)
+    if result is None:
+        return error_response("not_found", "找不到用户", 404)
+    return success_response({"user_id": user_id, **result})
+
+
+@bp.post("/roles")
+@rbac.permission_required("role:assign")
+def assign_role():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or set(data) != {"user_id", "role", "action"}:
+        return error_response("invalid_input", "请指定用户编号、角色与操作", 400)
+    target, role, action = data["user_id"], data["role"], data["action"]
+    if type(target) is not int or not 0 < target < 2**63:
+        return error_response("invalid_input", "用户编号无效", 400)
+    if target == g.blog_user["id"]:
+        return error_response("forbidden", "不能修改自己的角色", 403)
+    if role not in rbac.ASSIGNABLE or action not in ("grant", "revoke"):
+        return error_response("invalid_input", "角色或操作无效", 400)
+    if rbac.access_for(target) is None:
+        return error_response("not_found", "找不到用户", 404)
+    changed = rbac.change_role(target, role, action)
+    if not changed:
+        return error_response("conflict", "角色未变更，请核对账号和当前角色", 409)
+    return success_response({"user_id": target, "role": role, "action": action})
 
 
 @bp.post("/logout")

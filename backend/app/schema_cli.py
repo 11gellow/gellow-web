@@ -76,8 +76,28 @@ def init_auth(database):
     click.echo("Local accounts initialized.")
 
 
+@click.command("bootstrap-blog-admin")
+@click.option("--database", required=True, type=LocalDatabasePath(
+    path_type=Path, exists=True, dir_okay=False, resolve_path=True))
+@click.option("--user-id", required=True, type=click.IntRange(1, 2**63-1))
+@click.option("--email", required=True)
+def bootstrap_admin(database, user_id, email):
+    """Initialize the first local Blog admin using explicit account credentials."""
+    from . import create_app
+    from .services.rbac import bootstrap_admin as promote
+    password = click.prompt("Account password", hide_input=True)
+    with create_app({"DATABASE": str(database), "DB_ENGINE": "sqlite"}).app_context():
+        try:
+            if not promote(user_id, email, password):
+                raise click.ClickException("Account verification failed or an admin exists.")
+        except (ValueError, sqlite3.Error) as error:
+            raise click.ClickException("Check the account and Blog schema.") from error
+    click.echo("Blog administrator initialized. Sign in again.")
+
+
 def init_app(app) -> None:
     # Registration does not create an app, connect, create folders or initialize SQL.
+    app.cli.add_command(bootstrap_admin)
     app.cli.add_command(init_auth)
     app.cli.add_command(init_local_scores_command)
     app.cli.add_command(migrate_local_public)

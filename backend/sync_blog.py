@@ -4,7 +4,7 @@ import sys
 
 source = Path(__file__).resolve().parent / "app"
 target = source.parents[1] / "gellow-blogpage" / "blog_auth"
-for name in ("db.py", "turso.py", "responses.py", "routes/auth.py", "services/auth.py"):
+for name in ("db.py", "turso.py", "responses.py", "routes/auth.py", "services/auth.py", "services/rbac.py"):
     dest = target / name
     content = (source / name).read_text(encoding="utf8")
     if "--check" in sys.argv:
