@@ -85,6 +85,8 @@ footer{font-size:10px}
 #rename input{padding:10px}
 #rename .name-actions{display:flex;justify-content:flex-start;gap:20px;align-items:center;padding:0}
 h1.long-name{font-size:19px;letter-spacing:0}
+#logout{display:block;margin:14px auto 0;padding:10px 16px;color:var(--dim);font-size:14px}
+#logout:hover,#logout:focus-visible{color:var(--cream);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -133,8 +135,9 @@ h1.long-name{font-size:19px;letter-spacing:0}
 <small id="name-help">3～24 个汉字、字母、数字或下划线。保存后请用新用户名登录，邮箱及第三方登录不受影响。</small>
 <div class="name-actions"><button class="action" type="submit">保存用户名</button><button type="button" id="cancel-name">取消</button></div>
 </form>
-<div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><button class="action" id="logout">退出登录</button></section>
+<div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><a class="action" href="/" id="enter-blog"><span aria-hidden="true">▶</span>进入博客</a></section>
 <div id="providers"></div>
+<button type="button" id="logout" hidden>退出登录</button>
 <p id="msg" role="status">正在检查登录状态…</p>
 <button class="action" id="retry" hidden>重新连接</button>
 </div>
@@ -325,7 +328,7 @@ function render(user,text=''){
   showPassword(false);
   form.hidden=!!user;
   providerButtons(user);
-  $('section').hidden=!user;
+  $('section').hidden=$('#logout').hidden=!user;
   $('h1').textContent=user?'欢迎，'+user.username:signup?'创建账号':'玩家登录';
   $('#profile').textContent=user ? '#'+user.id+' · '+user.email : '';
   const labels={user:'普通用户',note_reader:'笔记读者',admin:'管理员'};
