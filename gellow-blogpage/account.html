@@ -77,6 +77,9 @@ footer{font-size:10px}
 #access{margin:16px 0;padding:12px 14px;background:#160f26;border-left:3px solid #7cffcb;line-height:1.6}
 #roles{color:#7cffcb;font-size:14px}#rights{margin:5px 0 0;color:#efe3ff;font-size:13px}
 #admin-link:not([hidden]){display:block;margin-top:16px;color:var(--mint);text-align:center;font-weight:bold}
+#providers:not(:empty){display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#providers>*{flex:1 1 auto;padding:10px 6px;border:2px solid var(--mint);color:var(--mint);background:#161932;font:inherit;text-align:center}
+#providers button:hover,#providers button:focus-visible{background:var(--mint);color:#161932}
 </style>
 </head>
 <body>
@@ -119,6 +122,7 @@ footer{font-size:10px}
 </form>
 <section hidden><p id="profile"></p>
 <div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><button class="action" id="logout">退出登录</button></section>
+<div id="providers"></div>
 <p id="msg" role="status">正在检查登录状态…</p>
 <button class="action" id="retry" hidden>重新连接</button>
 </div>
@@ -237,7 +241,30 @@ drawCity();
 window.addEventListener('resize',drawCity);
 const $ = selector=>document.querySelector(selector);
 const form=$('form'),pwd=$('#password'),msg=$('#msg');
-let signup=false, token;
+let signup=false, token, providers=[];
+const outcome=new URLSearchParams(location.search).get('oauth');
+if(outcome)history.replaceState(null,'','/account');
+const notices=new Map(Object.entries({
+  bound:'已绑定第三方账号。',success:'登录成功。',cancelled:'已取消授权。',
+  expired:'授权已过期，请重新发起。',failed:'授权失败，请检查账号状态及主邮箱验证后重试。',
+  conflict:'邮箱或身份已被使用。请先用原方式登录，再绑定未被占用的身份。'
+}));
+function providerButtons(user){
+  const box=$('#providers');
+  box.replaceChildren();
+  for(const provider of providers){
+    const name=provider==='github'?'GitHub':'Google';
+    const linked=user?.linked?.includes(provider);
+    const item=document.createElement(linked?'span':'button');
+    item.textContent=linked?'已绑定 '+name:user?'绑定 '+name:name+' 登录';
+    if(!linked)item.onclick=()=>run(async()=>{
+      if(user&&!confirm('将接下来授权的 '+name+' 身份绑定到 '+user.username+'，允许以后用它登录？'))return;
+      const {url}=await api('oauth',{provider,intent:user?'bind':'login'});
+      location.assign(url);
+    });
+    box.append(item);
+  }
+}
 async function api(path,data) {
   const response=await fetch('/api/auth/'+path,data ? {
     method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':token},
@@ -245,11 +272,13 @@ async function api(path,data) {
   } : {cache:'no-store'});
   const result=await response.json();
   if(result.csrfToken) token=result.csrfToken;
+  if(result.providers)providers=result.providers;
   if(!response.ok && !(path==='me' && response.status===401)){
     if(response.status===403) $('#retry').hidden=false;
     throw Error(result.error?.message || '请求失败');
   }
-  if(path==='me' && result.user) return {...result.user,roles:result.roles,permissions:result.permissions};
+  if(path==='oauth')return result;
+  if(path==='me' && result.user) return {...result.user,linked:result.linked,roles:result.roles,permissions:result.permissions};
   return result.user;
 }
 function showPassword(show){
@@ -261,6 +290,7 @@ function render(user,text=''){
   pwd.value='';
   showPassword(false);
   form.hidden=!!user;
+  providerButtons(user);
   $('section').hidden=!user;
   $('h1').textContent=user?'欢迎，'+user.username:signup?'创建账号':'玩家登录';
   $('#profile').textContent=user ? '#'+user.id+' · '+user.email : '';
@@ -320,7 +350,7 @@ form.onsubmit=e=>{
 };
 $('#logout').onclick=()=>run(async()=>{await api('logout',{});form.reset();render(null,'已退出登录。')});
 function connect(){
-  run(async()=>{await api('csrf');render(await api('me'))});
+  run(async()=>{await api('csrf');const user=await api('me');render(user,!user&&['bound','success'].includes(outcome)?'':notices.get(outcome)||'')});
 }
 $('#retry').onclick=connect;
 window.addEventListener('pageshow',connect);

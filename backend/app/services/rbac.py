@@ -18,10 +18,30 @@ def _access(rows):
     }
 
 
+def schema_ready(*, external=False):
+    # Deployments may precede the operator's additive migrations.
+    if "blog_tables" not in g:
+        rows = get_db().execute("""SELECT name FROM sqlite_master WHERE type='table'
+            AND name IN ('roles','permissions','user_roles','role_permissions',
+                         'external_identities','oauth_flows')""").fetchall()
+        g.blog_tables = {row["name"] for row in rows}
+    required = {"roles","permissions","user_roles","role_permissions"}
+    if external:
+        required.update(("external_identities","oauth_flows"))
+    return required <= g.blog_tables
+
+
 def principal():
     token = session.get("sid")
     if not token:
         return None
+    if not schema_ready():
+        from .auth import current_user
+        user = current_user(token)
+        if not user:
+            session.pop("sid", None)
+            return None
+        return user | {"roles": ["user"], "permissions": []}
     rows = get_db().execute("""
         SELECT u.id,u.username,u.email,r.role,p.permission
         FROM auth_sessions s JOIN users u ON u.id=s.user_id

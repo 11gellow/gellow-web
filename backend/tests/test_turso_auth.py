@@ -74,6 +74,17 @@ def test_turso_auth(factory, monkeypatch):
             assert c.get("/api/auth/user?user_id=2").json["user"]["enabled"] is enabled
 
 
+        from app.services import oauth, auth
+        from urllib.parse import urlsplit, parse_qs
+        with app.app_context():
+            browser, url = oauth.start("google", "")
+            state = parse_qs(urlsplit(url).query)["state"][0]
+            assert oauth.consume("google", state, browser, "")
+            sid = oauth.finish("google", "123", "provider@example.com", "")
+            user = auth.current_user(sid)
+            assert oauth.linked(user["id"]) == ["google"]
+
+
 def test_turso_rejects_unexpected_host():
     with pytest.raises(RuntimeError):
         Turso("libsql://unrelated.example.com", "test")

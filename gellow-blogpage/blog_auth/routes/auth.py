@@ -1,10 +1,15 @@
 import os
+import sqlite3
+
+import httpx
+import jwt
+from flask import redirect
 from flask import Blueprint, current_app, g, make_response, render_template, request, session
 from flask_wtf.csrf import generate_csrf, validate_csrf
 from wtforms import ValidationError
 
 from ..responses import error_response, success_response
-from ..services import admin, auth, rbac
+from ..services import admin, auth, oauth, rbac
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth", template_folder="../templates")
 
@@ -28,8 +33,8 @@ def check_request():
             return error_response("csrf", "页面已过期，请刷新后重试", 403)
         if not request.is_json:
             return error_response("invalid_type", "请提交 JSON", 415)
-        if request.endpoint in ("auth.login", "auth.register"):
-            limit = 10 if request.endpoint == "auth.login" else 5
+        if request.endpoint in ("auth.login", "auth.register", "auth.oauth_start"):
+            limit = 10 if request.endpoint != "auth.register" else 5
             address = request.remote_addr or "unknown"
             if os.getenv("VERCEL") == "1":
                 address = request.headers.get("X-Vercel-Forwarded-For", address).split(",")[0].strip()
@@ -54,7 +59,59 @@ def fields(*names):
 
 @bp.get("/csrf")
 def csrf():
-    return success_response({"csrfToken": generate_csrf()})
+    return success_response({"csrfToken": generate_csrf(), "providers": oauth.available()})
+
+
+@bp.post("/oauth")
+def oauth_start():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or data.get("provider") not in oauth.available():
+        return error_response("unavailable", "该登录方式尚未配置", 400)
+    sid = session.get("sid", "")
+    if sid and not auth.current_user(sid):
+        session.pop("sid")
+        sid = ""
+    if data.get("intent") != ("bind" if sid else "login"):
+        return error_response("expired", "登录状态已变化，请刷新后重试", 409)
+    browser, url = oauth.start(data["provider"], sid)
+    session["oauth_browser"] = browser
+    return success_response({"url": url})
+
+
+def account_result(result):
+    response = redirect("/account?oauth=" + result, 303)
+    response.headers.update({"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+    return response
+
+
+@bp.get("/github-callback", defaults={"provider": "github"})
+@bp.get("/google-callback", defaults={"provider": "google"})
+def oauth_callback(provider):
+    browser = session.get("oauth_browser")
+    sid = session.get("sid", "")
+    state = request.args.getlist("state")
+    if not browser or provider not in oauth.available() or len(state) != 1:
+        return account_result("expired")
+    flow = oauth.consume(provider, state[0], browser, sid)
+    if not flow:
+        return account_result("expired")
+    session.pop("oauth_browser")
+    if "error" in request.args:
+        return account_result("cancelled")
+    codes = request.args.getlist("code")
+    if len(codes) != 1 or not codes[0] or len(codes[0]) > 4096:
+        return account_result("failed")
+    try:
+        subject, email = oauth.exchange(provider, flow, codes[0])
+        token = oauth.finish(provider, subject, email, sid)
+    except (oauth.Conflict, sqlite3.IntegrityError):
+        return account_result("conflict")
+    except (ValueError, TypeError, KeyError, AttributeError, StopIteration,
+            httpx.HTTPError, jwt.PyJWTError):
+        return account_result("failed")
+    session.clear()
+    session["sid"] = token
+    return account_result("bound" if sid else "success")
 
 
 @bp.post("/register")
@@ -88,6 +145,7 @@ def me():
     user = g.blog_user
     return success_response({
         "user": auth.public_user(user),
+        "linked": oauth.linked(user["id"]) if oauth.available() else [],
         "roles": user["roles"],
         "permissions": user["permissions"],
     })

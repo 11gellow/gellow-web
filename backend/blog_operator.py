@@ -25,6 +25,15 @@ def migrate():
     click.echo("Blog RBAC initialized.")
 
 
+@cli.command("oauth")
+def oauth():
+    """Add external identity tables after RBAC."""
+    from app.oauth_schema import initialize_oauth
+    with create_app({"DB_ENGINE": "turso"}).app_context():
+        initialize_oauth()
+    click.echo("Blog OAuth initialized.")
+
+
 @cli.command("bootstrap")
 @click.option("--user-id", required=True, type=click.IntRange(1, 2**63-1))
 @click.option("--email", required=True)
