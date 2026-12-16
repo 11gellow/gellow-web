@@ -1,5 +1,6 @@
 """Explicit additive schema for Phase 2, independent of the public schema version."""
 from .db import transaction
+from .note_schema import DDL as NOTE_DDL
 from .oauth_schema import DDL as OAUTH_DDL
 from .rbac_schema import DDL as RBAC_DDL
 
@@ -33,7 +34,7 @@ DDL = (
 
 def initialize_auth():
     with transaction() as db:
-        for sql in (*DDL, *RBAC_DDL, *OAUTH_DDL):
+        for sql in (*DDL, *RBAC_DDL, *OAUTH_DDL, *NOTE_DDL):
             db.execute(sql)
         db.execute("SELECT digest,user_id,expires,previous_digest FROM auth_sessions LIMIT 0")
         db.execute("SELECT id,username,username_key,email,password_hash,enabled,created_at FROM users LIMIT 0")

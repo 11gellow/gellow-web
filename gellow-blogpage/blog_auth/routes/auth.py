@@ -3,19 +3,22 @@ import sqlite3
 
 import httpx
 import jwt
-from flask import redirect
+from io import BytesIO
+from flask import redirect, send_file
 from flask import Blueprint, current_app, g, make_response, render_template, request, session
 from flask_wtf.csrf import generate_csrf, validate_csrf
 from wtforms import ValidationError
 
 from ..responses import error_response, success_response
-from ..services import admin, auth, oauth, rbac
+from ..services import admin, auth, editor, notes, oauth, rbac
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth", template_folder="../templates")
 
 
 @bp.before_request
 def check_request():
+    if request.endpoint == 'auth.editor_page':
+        g.editor_nonce = os.urandom(16).hex()
     if not current_app.secret_key or len(current_app.secret_key.strip()) < 32:
         return error_response("unavailable", "认证服务尚未配置", 503)
     if request.method == "POST":
@@ -23,7 +26,7 @@ def check_request():
             return error_response("unauthenticated", "请先登录", 401)
         if request.headers.get("Sec-Fetch-Site") == "cross-site":
             return error_response("csrf", "请从本站操作", 403)
-        request.max_content_length = 8192
+        request.max_content_length = 4194304 if request.endpoint == "auth.save_article" else 8192
         token = request.headers.get("X-CSRF-Token", "")
         try:
             if not token.isascii():
@@ -213,6 +216,116 @@ def assign_role():
     if not changed:
         return error_response("conflict", "角色未变更，请核对账号和当前角色", 409)
     return success_response({"user_id": target, "role": role, "action": action})
+
+
+@bp.after_request
+def protect_notes(response):
+    if request.path.startswith(("/api/auth/note","/api/auth/article","/api/auth/editor")):
+        response.headers.update({
+            "Cache-Control": "private, no-store",
+            "Vary": "Cookie",
+            "Referrer-Policy": "no-referrer",
+            "X-Robots-Tag": "noindex, nofollow, noarchive",
+            "X-Content-Type-Options": "nosniff",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; "
+                                       "img-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+        })
+        if request.endpoint == "auth.editor_page":
+            response.headers["Content-Security-Policy"] += (
+                "; connect-src 'self'; script-src 'nonce-" + g.editor_nonce + "'")
+    return response
+
+
+@bp.get("/editor")
+@rbac.permission_required("user:manage")
+def editor_page():
+    uid = g.blog_user["id"]
+    article = editor.load(uid, request.args["slug"]) if "slug" in request.args else None
+    if "slug" in request.args and not article:
+        return error_response("not_found","未找到文章",404)
+    return render_template("editor.html", article=article, articles=editor.library(uid),
+                           scopes=editor.AUDIENCES, csrf=generate_csrf(), nonce=g.editor_nonce)
+
+
+@bp.post("/article-save")
+@rbac.permission_required("user:manage")
+def save_article():
+    data = request.get_json(silent=True)
+    try:
+        editor.save(g.blog_user["id"],data)
+    except (ValueError,TypeError,KeyError,AttributeError):
+        return error_response("invalid","请检查标题、地址、授权用户和附件大小",400)
+    except (editor.Conflict, sqlite3.IntegrityError):
+        return error_response("conflict","地址或附件重名，或文章已更新，请刷新核对",409)
+    except PermissionError:
+        return error_response("forbidden","没有编辑权限",403)
+    return success_response({"slug":data["slug"]})
+
+
+@bp.get("/articles")
+def articles():
+    return show_feed()
+
+
+@bp.get("/article")
+def article():
+    return show_detail()
+
+
+@bp.get("/article-file")
+def article_file():
+    return show_file()
+
+
+@bp.get("/notes")
+@rbac.permission_required("note:read")
+def private_feed():
+    return show_feed()
+
+
+def show_feed():
+    page = request.args.get("page", "1")
+    if not page.isascii() or not page.isdecimal() or len(page) > 7 or int(page) < 1:
+        return error_response("invalid_input", "页码无效", 400)
+    rows = notes.feed(int(page))
+    return render_template("private_notes.html", scopes=editor.AUDIENCES, rows=rows[:notes.PAGE], page=int(page),
+                           more=len(rows)>notes.PAGE)
+
+
+@bp.get("/note")
+@rbac.permission_required("note:read")
+def private_detail():
+    return show_detail()
+
+
+def show_detail():
+    note = notes.detail(request.args.get("slug", ""))
+    if not note:
+        return error_response("not_found", "笔记不存在", 404)
+    return render_template("private_notes.html", scopes=editor.AUDIENCES, note=note)
+
+
+@bp.get("/note-file")
+@rbac.permission_required("note:read")
+def private_file():
+    return show_file()
+
+
+def show_file():
+    row = notes.attachment(request.args.get("slug", ""), request.args.get("name", ""))
+    if not row:
+        return error_response("not_found", "附件不存在", 404)
+    data = row["data"]
+    mime = "application/octet-stream"
+    if data.startswith(bytes.fromhex("89504e470d0a1a0a")):
+        mime = "image/png"
+    elif data.startswith(bytes.fromhex("ffd8ff")):
+        mime = "image/jpeg"
+    elif data.startswith((b"GIF89a", b"GIF87a")):
+        mime = "image/gif"
+    return send_file(BytesIO(data), mimetype=mime, download_name=row["name"],
+                     as_attachment=not mime.startswith("image/"), conditional=False, etag=False)
 
 
 @bp.get("/admin")

@@ -47,8 +47,7 @@ def exercise(page, origin, password):
 
 
 if __name__ == "__main__":
-    smoke.exercise = exercise
     with patch.dict("os.environ", {p+"_CLIENT_"+k:"mock" for p in ("GITHUB","GOOGLE")
                                    for k in ("ID","SECRET")}), patch.object(
             oauth, "exchange", return_value=("123","player@example.com")):
-        smoke.main()
+        smoke.main(exercise)

@@ -55,7 +55,7 @@ def exercise(page, origin, password):
     print("Blog account -> admin -> search, roles, status and narrow layout OK")
 
 
-def main():
+def main(run_case=exercise, seed=None):
     with tempfile.TemporaryDirectory() as folder:
         app = create_blog_app(dict(SECRET_KEY=secrets.token_hex(32),DB_ENGINE="sqlite",
                                    SESSION_COOKIE_SECURE=False,DATABASE=str(Path(folder)/"demo.db")))
@@ -66,6 +66,8 @@ def main():
             admin=register("manager","manager@example.com",password)
             register("reader","reader@example.com",password)
             assert bootstrap_admin(admin["id"],admin["email"],password)
+            if seed:
+                seed(Path(folder), admin["id"])
         with make_server("127.0.0.1",0,app) as server, sync_playwright() as pw:
             thread=threading.Thread(target=server.serve_forever,daemon=True)
             thread.start()
@@ -73,7 +75,7 @@ def main():
                 browser=pw.chromium.launch(channel="chrome",headless=True)
                 page=browser.new_page()
                 page.set_default_timeout(4500)
-                exercise(page,f"http://127.0.0.1:{server.server_port}",password)
+                run_case(page,f"http://127.0.0.1:{server.server_port}",password)
                 browser.close()
             finally:
                 server.shutdown()

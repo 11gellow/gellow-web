@@ -74,6 +74,14 @@ def test_turso_auth(factory, monkeypatch):
             assert c.get("/api/auth/user?user_id=2").json["user"]["enabled"] is enabled
 
 
+        from app.db import transaction
+        with app.app_context(), transaction() as conn:
+            conn.execute("""INSERT INTO private_notes VALUES
+                (1,'demo','Mock','**protected**',1,'published',1,1)""")
+            conn.execute("INSERT INTO private_files VALUES(1,1,'file.bin',?)", (b"mock",))
+        assert "protected" in c.get("/api/auth/note?slug=demo").text
+        assert c.get("/api/auth/note-file?slug=demo&name=file.bin").data == b"mock"
+
         from app.services import oauth, auth
         from urllib.parse import urlsplit, parse_qs
         with app.app_context():

@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章管理 · Gellow</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1300px;background:#130f22;color:#fff6da;font:16px/1.6 system-ui}
+a{color:#91f2d4;text-decoration:none}a:hover{text-decoration:underline}nav,.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}nav{justify-content:space-between}
+main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px}aside,section{background:#241b36;border:2px solid #544271;padding:20px;min-width:0}
+aside a{display:block;padding:14px 0;border-bottom:1px solid #544271;overflow-wrap:anywhere}
+small,label{color:#cfc4e1;display:block;font-size:14px}label{margin:10px 0;flex:1;min-width:130px}
+input,select,textarea,button{font:inherit;color:#fff6da;background:#151027;border:1px solid #84669a;padding:9px;max-width:100%}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}textarea{font:15px/1.7 monospace;resize:vertical}
+button{cursor:pointer;color:#91f2d4}button:hover{border-color:#91f2d4}#publish{background:#ffe08b;color:#211934;font-weight:bold}#message{color:#ffcf95}
+#chosen button,#matches button{margin:4px}h1{font-size:26px}h2{margin:0;font-size:20px}details{margin:16px 0}
+@media(max-width:750px){main{grid-template-columns:1fr}aside{max-height:210px;overflow:auto}section{padding:12px}}
+</style></head><body>
+<nav><a href="/api/auth/admin">← 用户管理</a><a href="/api/auth/articles">文章与笔记 ↗</a></nav>
+<h1>文章管理</h1><main><aside><a href="/api/auth/editor">＋ 新建文章</a>
+{% for a in articles %}<a href="?slug={{a.slug|urlencode}}">{{a.title}}<small>{{'草稿' if a.status=='draft' else '已发布'}} · {{scopes[a.audience]}}</small></a>{% endfor %}
+</aside><section><h2>{{'编辑文章' if article else '新建文章'}}</h2>
+<div class="row"><label>标题<input id="title" maxlength="160" value="{{article.title if article else ''}}"></label>
+<label>地址标识<input id="slug" placeholder="小写英文、数字、_ 或 -" value="{{article.slug if article else ''}}" {{'readonly' if article}}></label></div>
+<div class="row"><label>分类<select id="category">{% for k in ['Note','Blog'] %}<option {{'selected' if article and article.category==k}}>{{k}}</option>{% endfor %}</select></label>
+<label>可见范围<select id="audience">{% for k,v in scopes.items() %}<option value="{{k}}" {{'selected' if article and article.audience==k}}>{{v}}</option>{% endfor %}</select></label></div>
+<div id="sharing" hidden><div id="chosen"></div><label>添加读者<input id="search" placeholder="输入用户名或用户编号"></label><div id="matches"></div></div>
+<label>导入 Markdown（替换编辑框内容）<input type="file" id="md" accept=".md,.markdown,.txt"></label>
+<label>Markdown 正文<textarea id="content" rows="14">{{article.content if article else ''}}</textarea></label>
+<label>添加附件 · 每个文件最多 1 MiB<input type="file" multiple id="files"></label>
+<small>插图写作 ![说明](图片.png)，普通附件写作 [下载](文件.pdf)。附件与文章共享可见范围。</small>
+{% if article %}{% for f in article.files %}<label><input type="checkbox" name="remove" value="{{f}}"> 移除 {{f}}</label>{% endfor %}{% endif %}
+<p id="message" role="status"></p><div class="row"><button id="draft">保存草稿</button><button id="publish">发布文章</button>
+{% if article and article.status=='published' %}<a href="/api/auth/article?slug={{article.slug|urlencode}}">阅读已发布版本 ↗</a>{% endif %}</div>
+</section></main>
+<script nonce="{{nonce}}">
+const el=id=>document.getElementById(id), msg=s=>el('message').textContent=s;
+const chosen=new Map(({{ (article.grants if article else [])|tojson }}).map(u=>[u.id,u.username]));
+function chip(box,id,name,selected){
+ const b=document.createElement('button');
+ b.textContent=(selected?'× ':'＋ ')+name+' #'+id;
+ b.onclick=()=>{if(selected)chosen.delete(id);else chosen.set(id,name);draw();el('matches').replaceChildren()};
+ el(box).append(b);
+}
+function draw(){
+ el('sharing').hidden=el('audience').value!=='selected';
+ el('chosen').replaceChildren();
+ chosen.forEach((n,i)=>chip('chosen',i,n,true));
+}
+draw();el('audience').onchange=draw;
+let timer;
+el('search').oninput=()=>{
+ clearTimeout(timer);el('matches').replaceChildren();
+ const q=el('search').value.trim();
+ if(q)timer=setTimeout(async()=>{
+  try{
+   const r=await fetch('/api/auth/users?q='+encodeURIComponent(q));
+   if(!r.ok)throw Error();
+   const data=await r.json();
+   if(q===el('search').value.trim())for(const u of data.users)if(u.enabled)chip('matches',u.id,u.username,false);
+  }catch{msg('查找失败，请刷新后重试')}
+ },300);
+};
+el('md').onchange=async()=>{
+ const file=el('md').files[0];if(!file)return;
+ if(file.size>1048576)return msg('正文超过 1 MiB');
+ if(el('content').value&&!confirm('覆盖编辑框内的正文？'))return;
+ el('content').value=await file.text();
+ if(!el('title').value)el('title').value=file.name.replace(/\.[^.]+$/,'');
+};
+async function save(status){
+ const data={status,revision:{{article.revision if article else -1}},uploads:[]};
+ for(const k of ['title','slug','content','category','audience'])data[k]=el(k).value;
+ if(status==='published'&&data.audience==='public'&&!confirm('所有访客均可阅读并下载附件，确认公开？'))return;
+ if(status==='draft'&&{{ (article is not none and article.status=='published')|tojson }}&&!confirm('保存草稿会下架已发布版本，继续？'))return;
+ data.users=data.audience==='selected'?[...chosen.keys()]:[];
+ data.remove=[...document.querySelectorAll('input[name=remove]:checked')].map(i=>i.value);
+ el('draft').disabled=el('publish').disabled=true;
+ try{
+  for(const f of el('files').files){
+   if(f.size>1048576)throw Error('单个附件不能超过 1 MiB');
+   const encoded=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=fail;reader.readAsDataURL(f)});
+   data.uploads.push({name:f.name,data:encoded});
+  }
+  const body=JSON.stringify(data);
+  if(new Blob([body]).size>4194304)throw Error('本次保存超过 4 MiB，请分批添加附件');
+  msg('正在保存…');
+  const r=await fetch('/api/auth/article-save',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':{{csrf|tojson}}},body});
+  const result=await r.json();if(!r.ok)throw Error(result.error?.message||'保存失败');
+  location.assign('?slug='+encodeURIComponent(result.slug)+'&saved=1');
+ }catch(e){msg(e.message);el('draft').disabled=el('publish').disabled=false}
+}
+el('draft').onclick=()=>save('draft');el('publish').onclick=()=>save('published');
+if(new URLSearchParams(location.search).has('saved'))msg('已保存');
+</script></body></html>

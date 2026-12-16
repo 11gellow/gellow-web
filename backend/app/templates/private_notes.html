@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章与笔记 · Gellow Blog</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#140f24;color:#fff6dc;font:16px/1.85 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:4vh 5vw 10vh;overflow-wrap:anywhere}
+nav,.entry{display:flex;justify-content:space-between;align-items:center;gap:14px}
+nav,small,time{font:14px/2 monospace;color:#c6bbdc}time{white-space:nowrap}
+a{color:#91f2d4;text-underline-offset:5px}nav a,.entry{text-decoration:none}
+a:hover{color:#ffe18a;text-decoration:underline}
+header{margin:3rem 0 2rem;border-left:6px solid #91f2d4;padding-left:20px}
+small{letter-spacing:.14em;color:#91f2d4}h1{line-height:1.35;margin:.45em 0;color:#ffe18a}
+.entry,article,aside{background:#231a35;border:2px solid #49365f;padding:clamp(14px,3vw,30px);margin:12px 0}
+.entry:hover{border-color:#91f2d4}img{max-width:100%}pre,table{overflow:auto;display:block}
+pre,code{background:#120e21;padding:.2em}pre{padding:1em}td,th{padding:.4em;border:1px solid #786392}
+blockquote{margin:1em 0;border-left:3px solid #bc99df;padding-left:1em;color:#d3c2ed}
+</style></head><body><main>
+<nav><a href="{{ '/api/auth/articles' if note else '/account' }}">← {{ '文章库' if note else '账号中心' }}</a><a href="/">GELLOW BLOG ↗</a></nav>
+<header><small>◆ {{ note.category ~ ' · ' ~ scopes[note.audience] if note else 'GELLOW / LIBRARY' }}</small><h1>{{ note.title if note else '文章与笔记' }}</h1>
+{% if note %}<time>更新于 {{ note.updated }}</time>{% endif %}</header>
+{% if note %}
+<article>{{ note.body|safe }}</article>
+{% if note.files %}<aside><strong>附件</strong>{% for name,url in note.files.items() %}<div><a href="{{ url }}" download>{{ name }}</a></div>{% endfor %}</aside>{% endif %}
+{% else %}
+{% for row in rows %}<a class="entry" href="{{ url_for('auth.article',slug=row.slug) }}"><strong>{{ row.title }}<br><small>{{ row.category }} · {{ scopes[row.audience] }}</small></strong><time>{{ row.updated }} →</time></a>
+{% else %}<p>暂无可阅读的文章。</p>{% endfor %}
+<nav>{% if page>1 %}<a href="?page={{ page-1 }}">← 上一页</a>{% endif %}{% if more %}<a href="?page={{ page+1 }}">下一页 →</a>{% endif %}</nav>
+{% endif %}</main></body></html>

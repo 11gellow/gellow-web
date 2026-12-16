@@ -76,7 +76,7 @@ footer{font-size:10px}
 @media(max-height:740px){.screen{padding-block:12px}main{padding-block:18px}.panel{padding-block:16px}.hero{margin-top:0}.deck{padding-top:9px}label{margin-top:11px}}
 #access{margin:16px 0;padding:12px 14px;background:#160f26;border-left:3px solid #7cffcb;line-height:1.6}
 #roles{color:#7cffcb;font-size:14px}#rights{margin:5px 0 0;color:#efe3ff;font-size:13px}
-#admin-link:not([hidden]){display:block;margin-top:16px;color:var(--mint);text-align:center;font-weight:bold}
+#notes-link:not([hidden]),#admin-link:not([hidden]){display:block;margin-top:16px;color:var(--mint);text-align:center;font-weight:bold}
 #providers:not(:empty){display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #providers>*{flex:1 1 auto;padding:10px 6px;border:2px solid var(--mint);color:var(--mint);background:#161932;font:inherit;text-align:center}
 #providers button:hover,#providers button:focus-visible{background:var(--mint);color:#161932}
@@ -135,7 +135,7 @@ h1.long-name{font-size:19px;letter-spacing:0}
 <small id="name-help">3～24 个汉字、字母、数字或下划线。保存后请用新用户名登录，邮箱及第三方登录不受影响。</small>
 <div class="name-actions"><button class="action" type="submit">保存用户名</button><button type="button" id="cancel-name">取消</button></div>
 </form>
-<div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><a class="action" href="/" id="enter-blog"><span aria-hidden="true">▶</span>进入博客</a></section>
+<div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="notes-link" href="/api/auth/articles">文章与笔记 ↗</a><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><a class="action" href="/" id="enter-blog"><span aria-hidden="true">▶</span>进入博客</a></section>
 <div id="providers"></div>
 <button type="button" id="logout" hidden>退出登录</button>
 <p id="msg" role="status">正在检查登录状态…</p>
@@ -333,6 +333,7 @@ function render(user,text=''){
   $('#profile').textContent=user ? '#'+user.id+' · '+user.email : '';
   const labels={user:'普通用户',note_reader:'笔记读者',admin:'管理员'};
   const rights={'note:read':'阅读受保护笔记','user:read':'查询用户','user:manage':'管理用户','role:assign':'分配角色'};
+
   $('#admin-link').hidden=!user?.permissions?.includes('user:read');
   const roles=user?.roles || [];
   $('#roles').textContent=roles.filter(r=>r!=='user'||roles.length===1).map(r=>labels[r]||r).join(' · ');

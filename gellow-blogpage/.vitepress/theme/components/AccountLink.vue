@@ -9,6 +9,7 @@ onMounted(async () => {
 });
 </script>
 <template>
+  <a href="/api/auth/articles" target="_self" class="blog-account" @click.stop>文章库</a>
   <a href="/account" target="_self" class="blog-account" aria-label="博客账号中心" @click.stop>
     <span aria-hidden="true">◆</span> {{ name || "登录 / 注册" }}
   </a>
