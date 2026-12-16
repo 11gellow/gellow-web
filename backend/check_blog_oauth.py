@@ -21,6 +21,10 @@ def exercise(page, origin, password):
     page.get_by_text("GitHub 登录").click()
     page.get_by_text("Allow").click()
     smoke.expect(page.locator("#providers")).to_contain_text("已绑定 GitHub")
+    page.locator("#edit-name").click()
+    page.locator("#new-name").fill("星空_123")
+    page.get_by_text("保存用户名").click()
+    smoke.expect(page.locator("h1")).to_contain_text("星空_123")
     page.once("dialog", lambda d: d.accept())
     page.get_by_text("绑定 Google").click()
     page.get_by_text("Allow").click()
@@ -31,6 +35,7 @@ def exercise(page, origin, password):
     page.get_by_text("Google 登录").click()
     page.get_by_text("Allow").click()
     smoke.expect(page.locator("#profile")).to_have_text(profile)
+    smoke.expect(page.locator("h1")).to_contain_text("星空_123")
     print("Blog login, binding and return via second provider OK")
 
 

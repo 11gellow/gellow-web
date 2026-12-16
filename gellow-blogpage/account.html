@@ -80,6 +80,11 @@ footer{font-size:10px}
 #providers:not(:empty){display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #providers>*{flex:1 1 auto;padding:10px 6px;border:2px solid var(--mint);color:var(--mint);background:#161932;font:inherit;text-align:center}
 #providers button:hover,#providers button:focus-visible{background:var(--mint);color:#161932}
+#edit-name,#cancel-name{color:var(--mint);font-weight:bold;padding:6px 0}
+#rename .action{margin:12px 0;width:auto;padding:8px 16px;font-size:15px}
+#rename input{padding:10px}
+#rename .name-actions{display:flex;justify-content:flex-start;gap:20px;align-items:center;padding:0}
+h1.long-name{font-size:19px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -121,6 +126,13 @@ footer{font-size:10px}
 <button class="action" type="submit"><span aria-hidden="true">▶</span><span id="submitBtn">登录</span></button>
 </form>
 <section hidden><p id="profile"></p>
+<button id="edit-name" aria-controls="rename" aria-expanded="false">修改用户名</button>
+<form id="rename" hidden>
+<label for="new-name">新用户名</label>
+<div class="field"><input id="new-name" autocomplete="username" required maxlength="24" aria-describedby="name-help"></div>
+<small id="name-help">3～24 个汉字、字母、数字或下划线。保存后请用新用户名登录，邮箱及第三方登录不受影响。</small>
+<div class="name-actions"><button class="action" type="submit">保存用户名</button><button type="button" id="cancel-name">取消</button></div>
+</form>
 <div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><button class="action" id="logout">退出登录</button></section>
 <div id="providers"></div>
 <p id="msg" role="status">正在检查登录状态…</p>
@@ -286,7 +298,29 @@ function showPassword(show){
   $('#reveal').setAttribute('aria-pressed',String(show));
   $('#reveal').setAttribute('aria-label',show?'隐藏密码':'显示密码');
 }
+let currentUser;
+function editName(open){
+  $('#rename').hidden=!open;
+  $('#edit-name').hidden=open;
+  $('#edit-name').setAttribute('aria-expanded',String(open));
+  $('#new-name').value=currentUser?.username||'';
+  if(open)$('#new-name').select();
+}
+$('#edit-name').onclick=()=>{msg.textContent='';editName(true)};
+$('#cancel-name').onclick=()=>{msg.textContent='';editName(false);$('#edit-name').focus()};
+$('#rename').onsubmit=e=>{
+  e.preventDefault();
+  if(form.hasAttribute('aria-busy'))return;
+  run(async()=>{
+    const updated=await api('username',{username:$('#new-name').value.trim()});
+    render({...currentUser,...updated},'用户名已保存。');
+    $('#edit-name').focus();
+  });
+};
 function render(user,text=''){
+  currentUser=user;
+  editName(false);
+  $('h1').classList.toggle('long-name',(user?.username.length||0)>12);
   pwd.value='';
   showPassword(false);
   form.hidden=!!user;

@@ -93,6 +93,18 @@ def current_user(token):
     return public_user(row) if row else None
 
 
+def rename(user_id, token, raw):
+    name = normalize_name(raw)
+    with single_write() as db:
+        return db.execute("""
+            UPDATE users SET username=?, username_key=?
+            WHERE id=? AND enabled=1 AND EXISTS (
+                SELECT 1 FROM auth_sessions WHERE user_id=users.id
+                AND digest=? AND expires>unixepoch()
+            ) RETURNING id,username,email
+        """, (name, name.casefold(), user_id, digest(token))).fetchone()
+
+
 def logout(token):
     with single_write() as db:
         db.execute("DELETE FROM auth_sessions WHERE digest=?", (digest(token),))

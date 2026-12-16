@@ -151,6 +151,23 @@ def me():
     })
 
 
+@bp.post("/username")
+@rbac.login_required
+def change_username():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or set(data) != {"username"} or not isinstance(data["username"], str):
+        return error_response("invalid_input", "请填写新用户名", 400)
+    try:
+        row = auth.rename(g.blog_user["id"], session["sid"], data["username"])
+    except ValueError as exc:
+        return error_response("invalid_input", str(exc), 400)
+    except sqlite3.IntegrityError:
+        return error_response("duplicate", "这个用户名已被使用，请换一个", 409)
+    if not row:
+        return error_response("unauthenticated", "登录已过期，请重新登录", 401)
+    return success_response({"user": auth.public_user(row)})
+
+
 @bp.get("/access")
 def access():
     user = rbac.principal()
