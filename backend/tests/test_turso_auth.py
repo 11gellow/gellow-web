@@ -60,6 +60,18 @@ def test_turso_auth(factory, monkeypatch):
                                 input=data["password"]+chr(10))
         assert outcome.exit_code == 0
         assert db.execute("SELECT count(*) FROM user_roles WHERE role='admin'").fetchone()[0] == 1
+        headers["X-CSRF-Token"] = c.get("/api/auth/csrf").json["csrfToken"]
+        second = dict(data, username="second", email="second@example.com")
+        assert c.post("/api/auth/register", json=second, headers=headers).status_code == 201
+        login = c.post("/api/auth/login", json={"identifier":"fixture","password":data["password"]},
+                       headers=headers)
+        headers["X-CSRF-Token"] = login.json["csrfToken"]
+        assert c.get("/api/auth/admin").status_code == 200
+        assert c.get("/api/auth/users?q=second").json["users"][0]["id"] == 2
+        for enabled in (False, True):
+            response = c.post("/api/auth/status",headers=headers,json={"user_id":2,"enabled":enabled})
+            assert response.status_code == 200
+            assert c.get("/api/auth/user?user_id=2").json["user"]["enabled"] is enabled
 
 
 def test_turso_rejects_unexpected_host():

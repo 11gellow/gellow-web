@@ -76,6 +76,7 @@ footer{font-size:10px}
 @media(max-height:740px){.screen{padding-block:12px}main{padding-block:18px}.panel{padding-block:16px}.hero{margin-top:0}.deck{padding-top:9px}label{margin-top:11px}}
 #access{margin:16px 0;padding:12px 14px;background:#160f26;border-left:3px solid #7cffcb;line-height:1.6}
 #roles{color:#7cffcb;font-size:14px}#rights{margin:5px 0 0;color:#efe3ff;font-size:13px}
+#admin-link:not([hidden]){display:block;margin-top:16px;color:var(--mint);text-align:center;font-weight:bold}
 </style>
 </head>
 <body>
@@ -117,7 +118,7 @@ footer{font-size:10px}
 <button class="action" type="submit"><span aria-hidden="true">▶</span><span id="submitBtn">登录</span></button>
 </form>
 <section hidden><p id="profile"></p>
-<div id="access"><strong id="roles"></strong><p id="rights"></p></div><button class="action" id="logout">退出登录</button></section>
+<div id="access"><strong id="roles"></strong><p id="rights"></p></div><a id="admin-link" hidden href="/api/auth/admin">用户管理 ↗</a><button class="action" id="logout">退出登录</button></section>
 <p id="msg" role="status">正在检查登录状态…</p>
 <button class="action" id="retry" hidden>重新连接</button>
 </div>
@@ -265,6 +266,7 @@ function render(user,text=''){
   $('#profile').textContent=user ? '#'+user.id+' · '+user.email : '';
   const labels={user:'普通用户',note_reader:'笔记读者',admin:'管理员'};
   const rights={'note:read':'阅读受保护笔记','user:read':'查询用户','user:manage':'管理用户','role:assign':'分配角色'};
+  $('#admin-link').hidden=!user?.permissions?.includes('user:read');
   const roles=user?.roles || [];
   $('#roles').textContent=roles.filter(r=>r!=='user'||roles.length===1).map(r=>labels[r]||r).join(' · ');
   $('#rights').textContent=(user?.permissions||[]).map(p=>rights[p]||p).join('、') || '可浏览公开内容';

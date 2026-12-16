@@ -1,12 +1,12 @@
 import os
-from flask import Blueprint, current_app, g, request, session
+from flask import Blueprint, current_app, g, make_response, render_template, request, session
 from flask_wtf.csrf import generate_csrf, validate_csrf
 from wtforms import ValidationError
 
 from ..responses import error_response, success_response
-from ..services import auth, rbac
+from ..services import admin, auth, rbac
 
-bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+bp = Blueprint("auth", __name__, url_prefix="/api/auth", template_folder="../templates")
 
 
 @bp.before_request
@@ -14,7 +14,7 @@ def check_request():
     if not current_app.secret_key or len(current_app.secret_key.strip()) < 32:
         return error_response("unavailable", "认证服务尚未配置", 503)
     if request.method == "POST":
-        if request.endpoint == "auth.assign_role" and not session.get("sid"):
+        if request.endpoint in ("auth.assign_role", "auth.set_status") and not session.get("sid"):
             return error_response("unauthenticated", "请先登录", 401)
         if request.headers.get("Sec-Fetch-Site") == "cross-site":
             return error_response("csrf", "请从本站操作", 403)
@@ -138,6 +138,62 @@ def assign_role():
     if not changed:
         return error_response("conflict", "角色未变更，请核对账号和当前角色", 409)
     return success_response({"user_id": target, "role": role, "action": action})
+
+
+@bp.get("/admin")
+@rbac.permission_required("user:read")
+def dashboard():
+    response = make_response(render_template("blog_admin.html", actor=g.blog_user,
+                                             csrf_token=generate_csrf()))
+    response.headers.update({
+        "Cache-Control": "private, no-store",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    })
+    return response
+
+
+@bp.get("/users")
+@rbac.permission_required("user:read")
+def users():
+    term = request.args.get("q", "").strip()
+    page = request.args.get("page", "1")
+    if len(term) > 128 or (term and not term.isprintable()):
+        return error_response("invalid_input", "搜索词过长或格式不正确", 400)
+    if not page.isascii() or not page.isdecimal() or len(page) > 7 or int(page) < 1:
+        return error_response("invalid_input", "页码无效", 400)
+    return success_response(admin.users(term, int(page)))
+
+
+@bp.get("/user")
+@rbac.permission_required("user:read")
+def user_detail():
+    target = request.args.get("user_id", type=int)
+    if target is None or not 0 < target < 2**63:
+        return error_response("invalid_input", "用户编号无效", 400)
+    user = admin.detail(target)
+    if user is None:
+        return error_response("not_found", "找不到用户", 404)
+    return success_response({"user": user})
+
+
+@bp.post("/status")
+@rbac.permission_required("user:manage")
+def set_status():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or set(data) != {"user_id", "enabled"}:
+        return error_response("invalid_input", "请指定账号与状态", 400)
+    target, enabled = data["user_id"], data["enabled"]
+    if type(target) is not int or not 0 < target < 2**63 or type(enabled) is not bool:
+        return error_response("invalid_input", "账号或状态无效", 400)
+    if target == g.blog_user["id"]:
+        return error_response("forbidden", "不能修改自己的账号状态", 403)
+    if not admin.set_enabled(target, enabled):
+        if not admin.exists(target):
+            return error_response("not_found", "找不到用户", 404)
+        return error_response("conflict", "状态未变更，请刷新后重试", 409)
+    return success_response({"user_id": target, "enabled": enabled})
 
 
 @bp.post("/logout")

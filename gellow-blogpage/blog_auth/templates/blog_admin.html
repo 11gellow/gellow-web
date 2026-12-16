@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户管理 · Gellow Blog</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fff3d5;--muted:#c6b8d6;--line:#58446b;--mint:#85edcc;--gold:#ffda78;--pink:#ffa4b6;--dark:#160f25}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#432752,transparent 48%),var(--dark);min-height:100vh;color:var(--paper);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;padding:32px 24px;margin:auto}
+a{color:var(--mint);text-decoration:none}
+header,.row,form,footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{padding-bottom:18px;border-bottom:2px solid var(--line)}
+header b,.kicker{font:bold 13px monospace;letter-spacing:.13em;color:var(--gold)}
+header span{overflow-wrap:anywhere}
+h1{font-size:clamp(26px,4vw,38px);margin:26px 0 18px}
+h2{font-size:21px;overflow-wrap:anywhere;margin:10px 0 4px}
+h3{font-size:14px;color:var(--muted);margin:20px 0 8px}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:24px;align-items:start}
+section,aside,dialog{border:2px solid var(--line);background:#281c38;box-shadow:5px 5px #0d0917;padding:20px;min-width:0;color:inherit}
+aside{position:sticky;top:16px}
+button,input{font:inherit;color:inherit;background:var(--dark);padding:10px 14px;border:1px solid #856999;min-width:0}
+input{flex:1;width:100%}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover,a:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button.primary,button.primary:hover{background:var(--gold);color:#2b1d37;border-color:var(--gold)}
+#list{margin:14px 0}
+.member{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font-weight:500;padding:13px 10px}
+.member[aria-current=true]{background:#413056;box-shadow:inset 3px 0 var(--mint)}
+.member span:first-child{min-width:0;overflow-wrap:anywhere}
+small,#email,#created,#rights,#empty,footer{color:var(--muted);overflow-wrap:anywhere}
+small{display:block;font-weight:400}
+.good,#message{color:var(--mint)}
+.danger,#message.error{color:var(--pink)}
+#message{min-height:24px;margin:0 0 14px}
+#tags{display:flex;flex-wrap:wrap;gap:6px}
+#tags span{padding:4px 9px;background:#453357;color:var(--gold);font-size:13px}
+#actions{display:grid;gap:10px;margin-top:24px}
+#actions:empty{margin:0}
+dialog{width:min(400px,90vw);color:var(--paper)}
+dialog::backdrop{background:#0d0917bb}
+#question{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding:16px 12px}.grid{grid-template-columns:1fr;gap:16px}section,aside{padding:14px}header{flex-wrap:wrap}form{flex-wrap:wrap;gap:6px}button,input{padding:9px;font-size:14px}aside{position:static}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="/">◀ GELLOW BLOG</a><b>◆ ADMIN</b><span>{{ actor.username }} · <a href="/account">账号中心</a></span></header>
+<h1>用户管理</h1>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="grid">
+<section aria-label="用户列表">
+<form id="search">
+<input type="search" aria-label="搜索用户" placeholder="用户名、邮箱或编号" maxlength="128" autocomplete="off">
+<button class="primary">搜索</button><button id="reset" type="button">重置</button>
+</form>
+<div id="list"></div>
+<footer><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></footer>
+</section>
+<aside id="detail" tabindex="-1" aria-label="用户详情">
+<div class="row"><span class="kicker">PLAYER / <span id="uid">—</span></span><span id="state"></span></div>
+<p id="empty">选择左侧账号查看详情</p>
+<div id="card" hidden>
+<h2 id="name"></h2><div id="email"></div><small id="created"></small>
+<h3>角色</h3><div id="tags"></div>
+<h3>权限</h3><div id="rights"></div>
+<div id="actions"></div>
+</div>
+</aside>
+</div>
+<dialog aria-labelledby="confirmTitle">
+<h2 id="confirmTitle">确认变更</h2><p id="question"></p>
+<div class="row"><button id="cancel" autofocus>取消</button><button id="confirm" class="primary">确认</button></div>
+</dialog>
+</main>
+<script>
+const actor={{ actor|tojson }}, csrf={{ csrf_token|tojson }};
+const $=id=>document.getElementById(id);
+const roles={user:'普通用户',note_reader:'笔记读者',admin:'管理员'};
+const permissions={'note:read':'阅读受保护笔记','role:assign':'分配角色','user:manage':'管理用户','user:read':'查询用户'};
+let page=1, term='', selected=null, busy=false, more=false, pending=null;
+const input=document.querySelector('input'), dialog=document.querySelector('dialog');
+function node(tag,text,cls=''){
+  const el=document.createElement(tag);
+  el.textContent=text; el.className=cls; return el;
+}
+function message(text,failed=false){
+  $('message').className=failed?'error':'';
+  $('message').textContent=text;
+}
+async function api(path,body){
+  const options={cache:'no-store'};
+  if(body) Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)});
+  const response=await fetch('/api/auth/'+path,options);
+  const data=await response.json();
+  if(!response.ok){
+    if([401,403].includes(response.status)){
+      $('list').replaceChildren(); clearDetail();
+      throw Error('登录已过期或没有权限，请返回账号中心重新登录。');
+    }
+    throw Error(data.error?.message||'请求失败');
+  }
+  return data;
+}
+function clearDetail(){
+  selected=null; $('card').hidden=true; $('empty').hidden=false;
+  $('uid').textContent='—';$('state').textContent='';$('actions').replaceChildren();
+}
+async function run(fn){
+  if(busy)return;
+  busy=true;message('正在加载…');
+  document.querySelector('.grid').inert=true;
+  try{await fn()}catch(e){message(e instanceof TypeError?'连接失败，请刷新后核对操作结果。':e.message,true)}
+  finally{
+    busy=false;document.querySelector('.grid').inert=false;
+    $('prev').disabled=page<=1;$('next').disabled=!more;
+  }
+}
+function status(user){return user.enabled?'已启用':'已禁用'}
+function action(user,title,path,data,warning=''){
+  const button=node('button',title,warning?'danger':'');
+  button.onclick=()=>{
+    pending={user,title,path,data};
+    $('question').textContent='确定对 '+user.username+'（#'+user.id+'）执行“'+title+'”吗？'+warning;
+    dialog.showModal();
+  };
+  $('actions').append(button);
+}
+async function show(id){
+  clearDetail();
+  const {user}=await api('user?user_id='+id);
+  selected=user.id;
+  for(const button of $('list').children)button.setAttribute('aria-current',String(button.dataset.id===String(id)));
+  $('empty').hidden=true;$('card').hidden=false;
+  $('uid').textContent='#'+id;$('name').textContent=user.username;
+  $('email').textContent=user.email;
+  $('created').textContent='注册于 '+new Date(user.created_at*1000).toLocaleString('zh-CN');
+  $('state').textContent=status(user);$('state').className=user.enabled?'good':'danger';
+  $('tags').replaceChildren(...user.roles.map(role=>node('span',roles[role]||role)));
+  $('rights').textContent=user.permissions.map(p=>permissions[p]||p).join(' · ')||'仅基础访问';
+  if(actor.id===id){$('actions').append(node('small','当前账号，不能修改自己的角色或状态。'));return}
+  if(actor.permissions.includes('role:assign')){
+    for(const role of ['note_reader','admin']){
+      const has=user.roles.includes(role);
+      if(!has&&!user.enabled)continue;
+      action(user,(has?'移除':'授予')+roles[role],'roles',{user_id:id,role,action:has?'revoke':'grant'},
+             role==='admin'&&!has?'将授予用户管理权限，并使该账号的旧会话失效。':'');
+    }
+  }
+  if(actor.permissions.includes('user:manage')){
+    action(user,user.enabled?'禁用账号':'启用账号','status',{user_id:id,enabled:!user.enabled},
+           user.enabled?'此账号的所有登录会话将立即失效。':'');
+  }
+}
+async function list(number,query,keep=null){
+  const data=await api('users?'+new URLSearchParams({q:query,page:number}));
+  term=query;page=number;more=data.has_more;
+  clearDetail();$('list').replaceChildren();
+  $('page').textContent='第 '+page+' 页';
+  for(const user of data.users){
+    const button=node('button','','member');
+    button.dataset.id=user.id;
+    const label=node('span',user.username+' · #'+user.id);
+    label.append(node('small',user.email));
+    button.append(label,node('span',status(user),user.enabled?'good':'danger'));
+    button.onclick=()=>run(async()=>{
+      await show(user.id);message('');
+      if(matchMedia('(max-width:760px)').matches)$('detail').scrollIntoView({block:'start'});
+    });
+    $('list').append(button);
+  }
+  if(!data.users.length)$('list').append(node('p','没有匹配的用户'));
+  if(keep)await show(keep);
+  message('');
+}
+$('search').onsubmit=e=>{e.preventDefault();run(()=>list(1,input.value.trim()))};
+$('reset').onclick=()=>{input.value='';run(()=>list(1,''))};
+$('prev').onclick=()=>run(()=>list(page-1,term));
+$('next').onclick=()=>run(()=>list(page+1,term));
+$('cancel').onclick=()=>dialog.close();
+$('confirm').onclick=()=>{
+  const op=pending;dialog.close();
+  if(!op||selected!==op.user.id)return;
+  run(async()=>{
+    await api(op.path,op.data);
+    clearDetail();
+    try{await list(page,term,op.user.id)}
+    catch{message('变更已保存，刷新列表失败，请重新加载。',true);return}
+    message(op.user.username+' · '+op.title+'成功');
+  });
+};
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+run(()=>list(1,''));
+</script>
+</body>
+</html>
